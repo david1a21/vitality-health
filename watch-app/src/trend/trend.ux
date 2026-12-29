@@ -1,0 +1,149 @@
+<template>
+  <div class="page">
+    <div class="hdr">
+      <text class="hbtn" onclick="goBack">‹ 返回</text>
+      <text class="title">近 7 天趋势</text>
+      <text class="hbtn hbtn-ghost"></text>
+    </div>
+    <scroll class="scroll" scroll-y="true">
+      <div class="inner">
+        <div class="card">
+          <div class="crow">
+            <text class="clabel">元气分</text>
+            <text class="cavg">{{scoreAvgText}}</text>
+          </div>
+          <div class="chart">
+            <div class="bcol" for="{{b in scoreBars}}">
+              <text class="bval">{{b.v}}</text>
+              <div class="bar" style="height: {{b.h}}px; background-color: {{b.c}}"></div>
+              <text class="bx" style="color: {{b.tc}}">{{b.x}}</text>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="crow">
+            <text class="clabel">睡眠时长（小时）</text>
+            <text class="cavg">{{sleepAvgText}}</text>
+          </div>
+          <div class="chart">
+            <div class="bcol" for="{{b in sleepBars}}">
+              <text class="bval">{{b.v}}</text>
+              <div class="bar" style="height: {{b.h}}px; background-color: {{b.c}}"></div>
+              <text class="bx" style="color: {{b.tc}}">{{b.x}}</text>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="crow">
+            <text class="clabel">步数（千步）</text>
+            <text class="cavg">{{stepAvgText}}</text>
+          </div>
+          <div class="chart">
+            <div class="bcol" for="{{b in stepBars}}">
+              <text class="bval">{{b.v}}</text>
+              <div class="bar" style="height: {{b.h}}px; background-color: {{b.c}}"></div>
+              <text class="bx" style="color: {{b.tc}}">{{b.x}}</text>
+            </div>
+          </div>
+        </div>
+
+        <div class="card summary">
+          <text class="clabel">本周小结</text>
+          <text class="sline" for="{{s in summary}}">· {{s}}</text>
+        </div>
+        <text class="note">只统计已同步到本机的手表记录；趋势按自然日汇总。</text>
+      </div>
+    </scroll>
+  </div>
+</template>
+
+<script>
+import router from '@system.router'
+
+const WEEK1 = ['日', '一', '二', '三', '四', '五', '六']
+
+let store = null
+
+export default {
+  private: {
+    scoreBars: [], sleepBars: [], stepBars: [], scoreAvgText: '', sleepAvgText: '', stepAvgText: '', summary: []
+  },
+  onInit() {
+    store = this.$app.$def.data.store
+    this._sub = () => this.render()
+    store.subscribe(this._sub)
+    store.load(() => this.render())
+  },
+  onShow() { if (store.ready) this.render() },
+  onDestroy() { store.unsubscribe(this._sub) },
+
+  render() {
+    if (!store.ready) return
+    const days = store.lastDays(7)
+    const goal = store.db.settings.stepGoal
+    const scoreBars = [], sleepBars = [], stepBars = [], summary = []
+    let scoreSum = 0, scoreCnt = 0, sleepSum = 0, sleepCnt = 0, stepSum = 0, stepDays = 0, goalDays = 0
+    let best = null
+    days.forEach((d, i) => {
+      const dd = new Date(d.day.replace(/-/g, '/') + ' 12:00:00')
+      const isToday = i === 6
+      const x = isToday ? '今' : WEEK1[dd.getDay()]
+      const tc = isToday ? '#5ee0b0' : '#6d8589'
+      // 分数
+      const sc = store.dayScore(d, goal)
+      if (sc.score != null) {
+        scoreSum += sc.score; scoreCnt++
+        if (!best || sc.score > best.score) best = { score: sc.score, x }
+        scoreBars.push({ v: '' + sc.score, h: Math.max(6, Math.round(sc.score / 100 * 58)), c: isToday ? '#5ee0b0' : (sc.score >= 75 ? '#2f5552' : '#4a4030'), x, tc })
+      } else scoreBars.push({ v: '', h: 3, c: '#22343a', x, tc })
+      // 睡眠
+      const dur = d.sleep ? d.sleep.dur : 0
+      if (dur > 0) { sleepSum += dur; sleepCnt++ }
+      sleepBars.push({ v: dur > 0 ? (dur / 3600).toFixed(1) : '', h: dur > 0 ? Math.max(6, Math.round(Math.min(1, dur / (9 * 3600)) * 58)) : 3, c: dur > 0 ? (isToday ? '#b3a2ff' : '#3a3566') : '#22343a', x, tc: isToday ? '#b3a2ff' : '#6d8589' })
+      // 步数
+      if (d.steps > 0) { stepSum += d.steps; stepDays++; if (d.steps >= goal) goalDays++ }
+      stepBars.push({ v: d.steps > 0 ? (d.steps / 1000).toFixed(1) : '', h: d.steps > 0 ? Math.max(6, Math.round(Math.min(1, d.steps / 12000) * 58)) : 3, c: d.steps >= goal ? (isToday ? '#ffc65c' : '#5a4a26') : (d.steps > 0 ? (isToday ? '#ffc65c' : '#4a4030') : '#22343a'), x, tc: isToday ? '#ffc65c' : '#6d8589' })
+    })
+    this.scoreBars = scoreBars
+    this.sleepBars = sleepBars
+    this.stepBars = stepBars
+    this.scoreAvgText = scoreCnt ? ('平均 ' + Math.round(scoreSum / scoreCnt) + ' 分') : ''
+    this.sleepAvgText = sleepCnt ? ('平均 ' + (sleepSum / sleepCnt / 3600).toFixed(1) + ' 小时') : ''
+    this.stepAvgText = stepDays ? ('日均 ' + (stepSum / stepDays / 1000).toFixed(1) + ' 千步') : ''
+
+    if (!scoreCnt) {
+      summary.push('最近 7 天还没有记录。戴着手表睡一觉，明天再来看趋势。')
+    } else {
+      summary.push('有记录 ' + scoreCnt + ' 天，平均元气分 ' + Math.round(scoreSum / scoreCnt) + (best ? ('，最高是' + best.x + ' ' + best.score + ' 分') : ''))
+      if (sleepCnt) summary.push('平均睡眠 ' + (sleepSum / sleepCnt / 3600).toFixed(1) + ' 小时' + (sleepSum / sleepCnt >= 7 * 3600 ? '，时长达标' : '，还差一点到 7 小时'))
+      if (stepDays) summary.push('步数达标（≥' + goal + '）' + goalDays + ' 天，日均 ' + Math.round(stepSum / stepDays) + ' 步')
+    }
+    this.summary = summary
+  },
+  goBack() { router.back() }
+}
+</script>
+
+<style>
+.page { width: 432px; height: 514px; background-color: #0a1113; flex-direction: column; align-items: center; overflow: hidden; }
+.hdr { width: 326px; height: 52px; margin-top: 4px; flex-direction: row; align-items: center; justify-content: space-between; }
+.hbtn { width: 92px; height: 48px; line-height: 48px; text-align: center; color: #dfeeeb; font-size: 20px; background-color: #17262a; border-radius: 24px; }
+.hbtn-ghost { background-color: #0a1113; }
+.title { color: #ffffff; font-size: 23px; height: 34px; line-height: 34px; font-weight: bold; }
+.scroll { width: 432px; height: 456px; }
+.inner { width: 432px; height: 930px; flex-direction: column; align-items: center; padding-bottom: 22px; }
+.card { width: 392px; height: 182px; margin-top: 12px; border-radius: 24px; background-color: #131d20; padding: 14px 18px; flex-direction: column; }
+.crow { width: 356px; height: 30px; flex-direction: row; align-items: center; justify-content: space-between; }
+.clabel { color: #a8bdc0; font-size: 18px; height: 30px; line-height: 30px; }
+.cavg { color: #5ee0b0; font-size: 15px; height: 24px; line-height: 24px; }
+.chart { width: 356px; height: 112px; flex-direction: row; justify-content: space-between; align-items: flex-end; margin-top: 4px; }
+.bcol { width: 44px; flex-direction: column; align-items: center; }
+.bval { color: #9db2b5; font-size: 14px; height: 22px; line-height: 22px; }
+.bar { width: 22px; border-radius: 7px; }
+.bx { font-size: 15px; height: 24px; line-height: 24px; margin-top: 3px; }
+.card.summary { height: 272px; background-color: #122022; }
+.sline { color: #cfe7dd; font-size: 16px; line-height: 27px; width: 356px; margin-top: 6px; }
+.note { width: 376px; color: #8fa5a8; font-size: 15px; height: 26px; line-height: 26px; margin-top: 14px; }
+</style>

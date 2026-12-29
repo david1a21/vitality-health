@@ -1,0 +1,12 @@
+{
+  "name": "vitality-health",
+  "version": "1.0.0",
+  "private": true,
+  "description": "元气健康 · Android 手机端（Capacitor 混合壳）",
+  "dependencies": {
+    "@capacitor/android": "^6.2.4",
+    "@capacitor/cli": "^6.2.4",
+    "@capacitor/core": "^6.2.4",
+    "@capacitor/ios": "^6.2.4"
+  }
+}

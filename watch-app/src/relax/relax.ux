@@ -1,0 +1,182 @@
+<template>
+  <div class="page">
+    <div class="hdr">
+      <text class="hbtn" onclick="goBack">‹ 返回</text>
+      <text class="title">呼吸放松</text>
+      <text class="hbtn hbtn-ghost"></text>
+    </div>
+
+    <div class="body" if="{{mode === 'setup'}}">
+      <text class="desc">跟着圆圈呼吸：吸气 4 秒 · 屏息 2 秒</text>
+      <text class="desc desc2">呼气 6 秒，心率会慢慢降下来。</text>
+      <div class="opts">
+        <text class="opt" style="color: {{d1c}}; background-color: {{d1b}}" onclick="pick1">1 分钟</text>
+        <text class="opt" style="color: {{d2c}}; background-color: {{d2b}}" onclick="pick2">2 分钟</text>
+        <text class="opt" style="color: {{d3c}}; background-color: {{d3b}}" onclick="pick3">3 分钟</text>
+      </div>
+      <div class="stage">
+        <div class="circle" style="width: 130px; height: 130px; border-radius: 65px; border-color: #2f6f60; background-color: #12302b"></div>
+        <text class="phase" style="color: #5ee0b0">准备好了吗</text>
+      </div>
+      <text class="hint">坐直或平躺，鼻子吸气、嘴巴慢慢呼气</text>
+      <text class="startbtn" onclick="start">开始练习</text>
+    </div>
+
+    <div class="body" if="{{mode === 'run'}}">
+      <text class="runtxt">{{runLine}}</text>
+      <div class="stage">
+        <div class="circle" style="width: {{size}}px; height: {{size}}px; border-radius: {{rad}}px; border-color: {{bc}}; background-color: {{bg}}"></div>
+        <text class="phase" style="color: {{pc}}">{{phaseText}}</text>
+      </div>
+      <text class="hint">{{subLine}}</text>
+      <text class="stopbtn" onclick="stop">提前结束</text>
+    </div>
+
+    <div class="body" if="{{mode === 'done'}}">
+      <text class="done-cap">练 习 完 成</text>
+      <div class="stage">
+        <div class="circle" style="width: 130px; height: 130px; border-radius: 65px; border-color: #5ee0b0; background-color: #12302b"></div>
+        <text class="phase" style="color: #5ee0b0">{{doneBig}}</text>
+      </div>
+      <text class="doneline">{{doneLine}}</text>
+      <text class="hint">{{advice}}</text>
+      <div class="btnrow">
+        <text class="ghostbtn" onclick="goBack">返回</text>
+        <text class="startbtn half" onclick="again">再来一次</text>
+      </div>
+    </div>
+  </div>
+</template>
+
+<script>
+import router from '@system.router'
+
+const IN = 4000, HOLD = 2000, OUT = 6000, CYCLE = IN + HOLD + OUT
+
+function f2(n) { return n < 10 ? '0' + n : '' + n }
+
+let store = null
+
+export default {
+  private: {
+    mode: 'setup', total: 120, d1c: '#dfeeeb', d1b: '#17262a', d2c: '#06231c', d2b: '#5ee0b0', d3c: '#dfeeeb', d3b: '#17262a',
+    size: 130, rad: 65, bc: '#2f6f60', bg: '#12302b', pc: '#5ee0b0', phaseText: '', runLine: '', subLine: '',
+    doneBig: '', doneLine: '', advice: ''
+  },
+  onInit() {
+    store = this.$app.$def.data.store
+    this._timer = null
+    store.load(() => { this.total = (store.db && store.db.settings.relaxSec) || 120; this.syncOpts() })
+  },
+  onDestroy() { this.clearT(); store.unsubscribe && store.unsubscribe(this._sub) },
+
+  syncOpts() {
+    this.d1c = this.total === 60 ? '#06231c' : '#dfeeeb'; this.d1b = this.total === 60 ? '#5ee0b0' : '#17262a'
+    this.d2c = this.total === 120 ? '#06231c' : '#dfeeeb'; this.d2b = this.total === 120 ? '#5ee0b0' : '#17262a'
+    this.d3c = this.total === 180 ? '#06231c' : '#dfeeeb'; this.d3b = this.total === 180 ? '#5ee0b0' : '#17262a'
+  },
+  pick1() { this.total = 60; this.syncOpts() },
+  pick2() { this.total = 120; this.syncOpts() },
+  pick3() { this.total = 180; this.syncOpts() },
+
+  clearT() { if (this._timer) { clearInterval(this._timer); this._timer = null } },
+
+  start() {
+    this.mode = 'run'
+    this.elapsed = 0
+    this.cycles = 0
+    this.lastPhase = -1
+    this._t0 = Date.now()
+    store.vib('short')
+    this.tick()
+    this._timer = setInterval(() => this.tick(), 120)
+  },
+
+  tick() {
+    const el = Date.now() - this._t0
+    if (el >= this.total * 1000) {
+      this.cycles = Math.max(1, Math.round(this.total * 1000 / CYCLE))
+      this.elapsed = this.total
+      this.finish()
+      return
+    }
+    this.elapsed = el
+    const pos = el % CYCLE
+    let phase, k, ptext, bc, bg, pc
+    if (pos < IN) { phase = 0; k = pos / IN; ptext = '吸气'; bc = '#5ee0b0'; bg = '#123a32'; pc = '#7ff0c4' }
+    else if (pos < IN + HOLD) { phase = 1; k = 0; ptext = '屏息'; bc = '#6cc8ff'; bg = '#12303f'; pc = '#9fdcff' }
+    else { phase = 2; k = 1 - (pos - IN - HOLD) / OUT; ptext = '呼气'; bc = '#b3a2ff'; bg = '#262547'; pc = '#cfc4ff' }
+    if (phase !== this.lastPhase) {
+      if (this.lastPhase !== -1 && phase !== 1) store.vib('short')
+      if (phase === 0 && this.lastPhase === 2) this.cycles++
+      this.lastPhase = phase
+    }
+    const s = Math.round(104 + k * 76 + (phase === 1 ? 6 * Math.sin(pos / 300) : 0))
+    this.size = s
+    this.rad = Math.round(s / 2)
+    this.bc = bc
+    this.bg = bg
+    this.pc = pc
+    this.phaseText = ptext
+    const left = Math.ceil((this.total * 1000 - el) / 1000)
+    const cyc = Math.floor(el / CYCLE) + 1
+    const totalCycles = Math.round(this.total * 1000 / CYCLE)
+    this.runLine = '第 ' + Math.min(cyc, totalCycles) + ' / ' + totalCycles + ' 次 · 还剩 ' + Math.floor(left / 60) + ':' + f2(left % 60)
+    const segLeft = phase === 0 ? Math.ceil((IN - pos) / 1000) : phase === 1 ? Math.ceil((IN + HOLD - pos) / 1000) : Math.ceil((CYCLE - pos) / 1000)
+    this.subLine = ptext + ' ' + Math.max(1, segLeft) + ' 秒'
+  },
+
+  stop() {
+    this.clearT()
+    if (this.elapsed >= CYCLE) {
+      this.cycles = Math.floor(this.elapsed / CYCLE)
+      this.finish()
+    } else {
+      this.mode = 'setup'
+    }
+  },
+
+  finish() {
+    this.clearT()
+    store.vib('long')
+    const sec = Math.round(this.elapsed / 1000)
+    store.logRelax(sec, this.cycles)
+    this.mode = 'done'
+    this.doneBig = this.cycles + ' 次'
+    this.doneLine = '完成 ' + Math.floor(sec / 60) + ' 分 ' + (sec % 60) + ' 秒深呼吸 · 今日第 ' + ((store.day().relax) || 1) + ' 次放松'
+    this.advice = '感觉怎么样？如果还是心慌或很紧张，可以再练一轮，或者去喝口温水、远眺一会儿。'
+  },
+
+  again() { this.mode = 'setup'; this.syncOpts() },
+  goBack() {
+    if (this.mode === 'run') { this.stop(); return }
+    router.back()
+  }
+}
+</script>
+
+<style>
+.page { width: 432px; height: 514px; background-color: #0a1113; flex-direction: column; align-items: center; overflow: hidden; }
+.hdr { width: 326px; height: 52px; margin-top: 4px; flex-direction: row; align-items: center; justify-content: space-between; }
+.hbtn { width: 92px; height: 48px; line-height: 48px; text-align: center; color: #dfeeeb; font-size: 20px; background-color: #17262a; border-radius: 24px; }
+.hbtn-ghost { background-color: #0a1113; }
+.title { color: #ffffff; font-size: 23px; height: 34px; line-height: 34px; font-weight: bold; }
+
+.body { width: 432px; flex-direction: column; align-items: center; }
+.desc { width: 384px; height: 26px; color: #b8cdcf; font-size: 17px; line-height: 26px; text-align: center; margin-top: 2px; }
+.desc2 { margin-top: 0px; }
+.opts { width: 384px; height: 48px; margin-top: 8px; flex-direction: row; justify-content: space-between; }
+.opt { width: 120px; height: 54px; line-height: 54px; text-align: center; border-radius: 27px; font-size: 21px; font-weight: bold; }
+.stage { width: 392px; height: 208px; align-items: center; justify-content: center; position: relative; margin-top: 4px; }
+.circle { position: absolute; border-width: 4px; }
+.phase { position: absolute; left: 0; top: 84px; width: 392px; height: 40px; line-height: 40px; text-align: center; font-size: 28px; font-weight: bold; }
+.hint { width: 384px; height: 48px; color: #7e969a; font-size: 16px; line-height: 24px; text-align: center; }
+.startbtn { width: 340px; height: 62px; line-height: 62px; text-align: center; border-radius: 31px; background-color: #5ee0b0; color: #06231c; font-size: 23px; font-weight: bold; margin-top: 8px; }
+.half { width: 186px; height: 54px; line-height: 54px; margin-top: 0px; font-size: 22px; }
+.stopbtn { width: 280px; height: 60px; line-height: 60px; text-align: center; border-radius: 30px; background-color: #17262a; color: #dfeeeb; font-size: 21px; margin-top: 10px; }
+.runtxt { height: 28px; line-height: 28px; color: #9db2b5; font-size: 18px; margin-top: 4px; }
+.done-cap { height: 26px; line-height: 26px; color: #5ee0b0; font-size: 18px; margin-top: 4px; }
+.doneline { width: 384px; height: 52px; line-height: 26px; color: #ffffff; font-size: 18px; text-align: center; margin-top: 2px; }
+.btnrow { width: 384px; height: 54px; flex-direction: row; justify-content: space-between; margin-top: 10px; }
+.ghostbtn { width: 186px; height: 54px; line-height: 54px; text-align: center; border-radius: 27px; background-color: #17262a; color: #dfeeeb; font-size: 22px; }
+</style>

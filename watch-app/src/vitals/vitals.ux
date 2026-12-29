@@ -1,0 +1,162 @@
+<template>
+  <div class="page">
+    <div class="hdr">
+      <text class="hbtn" onclick="goBack">‹ 返回</text>
+      <text class="title">血氧 · 压力</text>
+      <text class="hbtn hbtn-ghost"></text>
+    </div>
+    <scroll class="scroll" scroll-y="true">
+      <div class="inner">
+        <div class="card c-spo2">
+          <div class="crow">
+            <text class="clabel">血氧饱和度</text>
+            <text class="lvpill" style="color: {{spo2Color}}; background-color: #1b2a2d">{{spo2Label}}</text>
+          </div>
+          <div class="brow">
+            <text class="bnum" style="color: {{spo2Color}}">{{spo2}}</text>
+            <text class="bunit">%</text>
+          </div>
+          <text class="sub">今日最低 {{spo2Min}}% · 正常范围 95% – 100%</text>
+          <div class="days">
+            <div class="dcol" for="{{sb in spo2Bars}}">
+              <text class="dval">{{sb.v}}</text>
+              <div class="dbar" style="height: {{sb.h}}px; background-color: {{sb.c}}"></div>
+              <text class="dx" style="color: {{sb.tc}}">{{sb.x}}</text>
+            </div>
+          </div>
+        </div>
+
+        <div class="card c-meter">
+          <div class="crow">
+            <text class="clabel">压力值</text>
+            <text class="lvpill" style="color: {{stressColor}}; background-color: #1b2a2d">{{stressLabel}}</text>
+          </div>
+          <div class="brow">
+            <text class="bnum" style="color: {{stressColor}}">{{stress}}</text>
+            <text class="bunit">/ 100</text>
+          </div>
+          <div class="pbar">
+            <div class="pfill" style="width: {{stressW}}px; background-color: {{stressColor}}"></div>
+          </div>
+          <text class="sub">今日峰值 {{stressMax}} · 低于 30 为放松</text>
+        </div>
+
+        <div class="card c-meter">
+          <div class="crow">
+            <text class="clabel">今日活动</text>
+            <text class="sub" style="margin-top: 0">目标 {{stepGoal}} 步</text>
+          </div>
+          <div class="brow">
+            <text class="bnum" style="color: #5ee0b0">{{steps}}</text>
+            <text class="bunit">步</text>
+          </div>
+          <div class="pbar">
+            <div class="pfill" style="width: {{stepW}}px; background-color: #5ee0b0"></div>
+          </div>
+          <text class="sub">消耗 {{kcal}} 千卡 · 已完成 {{stepPct}}%</text>
+        </div>
+
+        <div class="note">
+          <text class="nline">压力值由手表根据心率变异性等估算。</text>
+          <text class="nline">血氧若多次低于 90% 或伴随胸闷、心慌等不适，</text>
+          <text class="nline">请及时告诉家长并就医。数据仅供日常参考。</text>
+        </div>
+      </div>
+    </scroll>
+  </div>
+</template>
+
+<script>
+import router from '@system.router'
+
+const WEEK1 = ['日', '一', '二', '三', '四', '五', '六']
+
+let store = null
+
+export default {
+  private: {
+    spo2: '--', spo2Color: '#ffffff', spo2Label: '', spo2Min: '--', stress: '--', stressColor: '#ffffff', stressLabel: '', stressMax: '--',
+    stressW: 0, steps: '--', kcal: '0', stepPct: 0, stepW: 0, stepGoal: 8000, spo2Bars: []
+  },
+  onInit() {
+    store = this.$app.$def.data.store
+    this._sub = () => this.render()
+    store.subscribe(this._sub)
+    store.load(() => this.render())
+  },
+  onShow() {
+    if (store.ready) { this.render(); setTimeout(() => { store.refreshHealthThrottled(30000); this.render() }, 300) }
+  },
+  onDestroy() { store.unsubscribe(this._sub) },
+
+  render() {
+    if (!store.ready) return
+    const day = store.day()
+    const goal = store.db.settings.stepGoal
+    this.stepGoal = goal
+    const sp = day.spo2
+    const sl = store.spo2Level(sp)
+    this.spo2 = sp ? '' + sp : '--'
+    this.spo2Color = sp ? sl.color : '#ffffff'
+    this.spo2Label = sl.label
+    this.spo2Min = day.spo2Min ? '' + day.spo2Min : '--'
+    const st = store.stressLevel(day.stress)
+    this.stress = day.stress ? '' + day.stress : '--'
+    this.stressColor = day.stress ? st.color : '#ffffff'
+    this.stressLabel = st.label
+    this.stressMax = day.stressMax ? '' + day.stressMax : '--'
+    this.stressW = Math.round(352 * Math.min(1, (day.stress || 0) / 100))
+    this.steps = day.steps ? '' + day.steps : '0'
+    this.kcal = '' + (day.kcal || 0)
+    this.stepPct = Math.round(Math.min(1, day.steps / goal) * 100)
+    this.stepW = Math.round(352 * Math.min(1, day.steps / goal))
+    // 近 7 天血氧最低值
+    const days = store.lastDays(7)
+    const bars = []
+    days.forEach((d, i) => {
+      const dd = new Date(d.day.replace(/-/g, '/') + ' 12:00:00')
+      const v = d.spo2Min || d.spo2 || 0
+      const isToday = i === 6
+      const h = v > 0 ? Math.max(8, Math.round(Math.min(1, Math.max(0, (v - 88) / 12)) * 44)) : 3
+      bars.push({
+        v: v > 0 ? '' + v : '',
+        h,
+        c: v > 0 ? (isToday ? '#6cc8ff' : '#2b4d5c') : '#22343a',
+        x: isToday ? '今' : WEEK1[dd.getDay()],
+        tc: isToday ? '#6cc8ff' : '#6d8589'
+      })
+    })
+    this.spo2Bars = bars
+  },
+  goBack() { router.back() }
+}
+</script>
+
+<style>
+.page { width: 432px; height: 514px; background-color: #0a1113; flex-direction: column; align-items: center; overflow: hidden; }
+.hdr { width: 326px; height: 52px; margin-top: 4px; flex-direction: row; align-items: center; justify-content: space-between; }
+.hbtn { width: 92px; height: 48px; line-height: 48px; text-align: center; color: #dfeeeb; font-size: 20px; background-color: #17262a; border-radius: 24px; }
+.hbtn-ghost { background-color: #0a1113; }
+.title { color: #ffffff; font-size: 23px; height: 34px; line-height: 34px; font-weight: bold; }
+.scroll { width: 432px; height: 456px; }
+.inner { width: 432px; height: 770px; flex-direction: column; align-items: center; padding-bottom: 22px; }
+.card { width: 392px; margin-top: 12px; border-radius: 24px; background-color: #131d20; padding: 14px 18px; flex-direction: column; }
+.c-spo2 { height: 278px; }
+.c-meter { height: 190px; }
+.crow { width: 356px; height: 36px; flex-direction: row; align-items: center; justify-content: space-between; }
+.clabel { color: #a8bdc0; font-size: 18px; height: 32px; line-height: 32px; }
+.lvpill { font-size: 16px; height: 32px; line-height: 32px; padding-left: 10px; padding-right: 10px; border-radius: 15px; }
+.brow { height: 66px; flex-direction: row; align-items: center; }
+.bnum { font-size: 50px; height: 64px; line-height: 64px; font-weight: bold; }
+.bunit { color: #8fa5a8; font-size: 17px; height: 28px; line-height: 28px; margin-left: 6px; }
+.sub { color: #8fa5a8; font-size: 15px; height: 24px; line-height: 24px; margin-top: 4px; }
+.pbar { width: 352px; height: 10px; border-radius: 5px; background-color: #1f3034; margin-top: 10px; }
+.pfill { height: 10px; border-radius: 5px; }
+.days { width: 356px; height: 98px; flex-direction: row; justify-content: space-between; align-items: flex-end; margin-top: 10px; }
+.dcol { width: 42px; flex-direction: column; align-items: center; }
+.dval { color: #9db2b5; font-size: 14px; height: 22px; line-height: 22px; }
+.dbar { width: 20px; border-radius: 6px; }
+.dx { font-size: 15px; height: 24px; line-height: 24px; margin-top: 3px; }
+.note { width: 376px; height: 80px; flex-direction: column; margin-top: 14px; }
+.nline { width: 376px; height: 26px; line-height: 26px; color: #8fa5a8; font-size: 15px; }
+</style>

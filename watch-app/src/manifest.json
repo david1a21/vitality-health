@@ -1,0 +1,73 @@
+{
+  "package": "com.zhu.vitality",
+  "name": "元气",
+  "icon": "/common/icon.png",
+  "versionName": "1.3.2",
+  "versionCode": 8,
+  "minAPILevel": 1,
+  "features": [
+    {
+      "name": "system.storage"
+    },
+    {
+      "name": "system.router"
+    },
+    {
+      "name": "system.vibrator"
+    },
+    {
+      "name": "system.interconnect"
+    }
+  ],
+  "config": {
+    "logLevel": "log",
+    "designWidth": 432
+  },
+  "display": {
+    "backgroundColor": "#0a1113"
+  },
+  "deviceTypeList": [
+    "watch"
+  ],
+  "router": {
+    "entry": "index",
+    "pages": {
+      "index": {
+        "component": "index",
+        "path": "/"
+      },
+      "heart": {
+        "component": "heart",
+        "path": "/heart"
+      },
+      "sleep": {
+        "component": "sleep",
+        "path": "/sleep"
+      },
+      "vitals": {
+        "component": "vitals",
+        "path": "/vitals"
+      },
+      "relax": {
+        "component": "relax",
+        "path": "/relax"
+      },
+      "trend": {
+        "component": "trend",
+        "path": "/trend"
+      },
+      "settings": {
+        "component": "settings",
+        "path": "/settings"
+      },
+      "guard": {
+        "component": "guard",
+        "path": "/guard"
+      },
+      "focus": {
+        "component": "focus",
+        "path": "/focus"
+      }
+    }
+  }
+}

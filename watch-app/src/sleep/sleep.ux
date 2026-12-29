@@ -1,0 +1,219 @@
+<template>
+  <div class="page">
+    <div class="hdr">
+      <text class="hbtn" onclick="goBack">‹ 返回</text>
+      <text class="title">睡眠</text>
+      <text class="hbtn hbtn-ghost"></text>
+    </div>
+    <scroll class="scroll" scroll-y="true">
+      <div class="inner">
+        <div class="bigcard">
+          <div class="brow">
+            <div class="bleft">
+              <text class="blabel">昨夜睡眠</text>
+              <text class="bnum">{{durText}}</text>
+              <text class="bsub">{{rangeText}}</text>
+            </div>
+            <div class="ring">
+              <text class="ring-n" style="color: {{scoreColor}}">{{scoreText}}</text>
+              <text class="ring-t">睡眠分</text>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <text class="clabel">睡眠分期</text>
+          <div class="stack" if="{{hasStages}}">
+            <div class="seg" style="width: {{seg.deep}}px; background-color: #7c6cf0"></div>
+            <div class="seg" style="width: {{seg.light}}px; background-color: #4f8fe0"></div>
+            <div class="seg" style="width: {{seg.rem}}px; background-color: #5ee0b0"></div>
+            <div class="seg" style="width: {{seg.awake}}px; background-color: #ffc65c"></div>
+          </div>
+          <div class="lg" if="{{hasStages}}">
+            <div class="lgrow">
+              <div class="lgc">
+                <div class="dot" style="background-color: #7c6cf0"></div>
+                <text class="lgk">深睡</text>
+                <text class="lgv">{{deepText}}</text>
+              </div>
+              <div class="lgc">
+                <div class="dot" style="background-color: #4f8fe0"></div>
+                <text class="lgk">浅睡</text>
+                <text class="lgv">{{lightText}}</text>
+              </div>
+            </div>
+            <div class="lgrow">
+              <div class="lgc">
+                <div class="dot" style="background-color: #5ee0b0"></div>
+                <text class="lgk">眼动</text>
+                <text class="lgv">{{remText}}</text>
+              </div>
+              <div class="lgc">
+                <div class="dot" style="background-color: #ffc65c"></div>
+                <text class="lgk">清醒</text>
+                <text class="lgv">{{awakeText}}</text>
+              </div>
+            </div>
+          </div>
+          <div class="emptybox" if="{{!hasStages}}">
+            <text class="empty">手表健康服务没有返回昨夜睡眠</text>
+            <text class="empty">需佩戴手表入睡；睡眠分期可能未向第三方开放</text>
+          </div>
+        </div>
+
+        <div class="card chartcard">
+          <div class="crow">
+            <text class="clabel">近 7 天睡眠时长</text>
+            <text class="cavg">{{avgText}}</text>
+          </div>
+          <div class="chart">
+            <div class="bcol" for="{{b in bars}}">
+              <text class="bval">{{b.v}}</text>
+              <div class="bar" style="height: {{b.h}}px; background-color: {{b.c}}"></div>
+              <text class="bx" style="color: {{b.tc}}">{{b.x}}</text>
+            </div>
+          </div>
+        </div>
+
+        <div class="card advice">
+          <text class="clabel">睡眠建议</text>
+          <text class="atext">{{advice}}</text>
+        </div>
+      </div>
+    </scroll>
+  </div>
+</template>
+
+<script>
+import router from '@system.router'
+
+const WEEK1 = ['日', '一', '二', '三', '四', '五', '六']
+function f2(n) { return n < 10 ? '0' + n : '' + n }
+function hm(sec) {
+  if (!sec) return '0m'
+  const h = Math.floor(sec / 3600)
+  const m = Math.round((sec % 3600) / 60)
+  return h > 0 ? (h + 'h' + f2(m)) : (m + 'm')
+}
+
+let store = null
+
+export default {
+  private: {
+    durText: '--', rangeText: '昨晚还没有睡眠记录', scoreText: '--', scoreColor: '#55686b',
+    hasStages: false, seg: { deep: 0, light: 0, rem: 0, awake: 0 },
+    deepText: '', lightText: '', remText: '', awakeText: '', avgText: '', bars: [], advice: ''
+  },
+  onInit() {
+    store = this.$app.$def.data.store
+    this._sub = () => this.render()
+    store.subscribe(this._sub)
+    store.load(() => this.render())
+  },
+  onShow() {
+    if (store.ready) { this.render(); setTimeout(() => { store.refreshHealthThrottled(30000); this.render() }, 300) }
+  },
+  onDestroy() { store.unsubscribe(this._sub) },
+
+  render() {
+    if (!store.ready) return
+    const day = store.day()
+    const sl = day.sleep
+    if (sl && sl.dur > 0) {
+      this.durText = hm(sl.dur)
+      const st = sl.start ? new Date(sl.start) : null
+      const en = sl.end ? new Date(sl.end) : null
+      this.rangeText = (st && en) ? ('入睡 ' + f2(st.getHours()) + ':' + f2(st.getMinutes()) + '  ·  醒来 ' + f2(en.getHours()) + ':' + f2(en.getMinutes())) : '昨夜'
+      const sc = sl.score != null ? sl.score : store.sleepScore(sl)
+      this.scoreText = sc != null ? '' + sc : '--'
+      this.scoreColor = sc >= 90 ? '#5ee0b0' : sc >= 75 ? '#9be36f' : sc >= 60 ? '#ffc65c' : '#ff7a72'
+      const hasStage = (sl.deep + sl.light + sl.rem + sl.awake) > 0
+      this.hasStages = hasStage
+      if (hasStage) {
+        const total = sl.deep + sl.light + sl.rem + sl.awake
+        const W = 352
+        this.seg = {
+          deep: Math.max(4, Math.round(sl.deep / total * W)),
+          light: Math.max(4, Math.round(sl.light / total * W)),
+          rem: Math.max(4, Math.round(sl.rem / total * W)),
+          awake: sl.awake > 0 ? Math.max(4, Math.round(sl.awake / total * W)) : 0
+        }
+        this.deepText = hm(sl.deep) + ' · ' + Math.round(sl.deep / total * 100) + '%'
+        this.lightText = hm(sl.light) + ' · ' + Math.round(sl.light / total * 100) + '%'
+        this.remText = hm(sl.rem) + ' · ' + Math.round(sl.rem / total * 100) + '%'
+        this.awakeText = hm(sl.awake)
+      }
+      this.advice = store.sleepAdvice(sl)
+    } else {
+      this.durText = '--'
+      this.rangeText = '昨晚没有记录，睡前记得戴表'
+      this.scoreText = '--'
+      this.scoreColor = '#55686b'
+      this.hasStages = false
+      this.advice = store.sleepAdvice(null)
+    }
+    // 近 7 天
+    const days = store.lastDays(7)
+    const bars = []
+    let sum = 0, cnt = 0
+    days.forEach((d, i) => {
+      const dd = new Date(d.day.replace(/-/g, '/') + ' 12:00:00')
+      const dur = d.sleep ? d.sleep.dur : 0
+      if (dur > 0) { sum += dur; cnt++ }
+      const h = dur > 0 ? Math.max(6, Math.round(Math.min(1, dur / (9 * 3600)) * 58)) : 3
+      const isToday = i === 6
+      bars.push({
+        v: dur > 0 ? (dur / 3600).toFixed(1) : '',
+        h,
+        c: dur > 0 ? (isToday ? '#5ee0b0' : '#2f5552') : '#22343a',
+        x: isToday ? '今' : WEEK1[dd.getDay()],
+        tc: isToday ? '#5ee0b0' : '#6d8589'
+      })
+    })
+    this.bars = bars
+    this.avgText = cnt > 0 ? ('平均 ' + hm(Math.round(sum / cnt))) : ''
+  },
+  goBack() { router.back() }
+}
+</script>
+
+<style>
+.page { width: 432px; height: 514px; background-color: #0a1113; flex-direction: column; align-items: center; overflow: hidden; }
+.hdr { width: 326px; height: 52px; margin-top: 4px; flex-direction: row; align-items: center; justify-content: space-between; }
+.hbtn { width: 92px; height: 48px; line-height: 48px; text-align: center; color: #dfeeeb; font-size: 20px; background-color: #17262a; border-radius: 24px; }
+.hbtn-ghost { background-color: #0a1113; }
+.title { color: #ffffff; font-size: 23px; height: 34px; line-height: 34px; font-weight: bold; }
+.scroll { width: 432px; height: 456px; }
+.inner { width: 432px; height: 700px; flex-direction: column; align-items: center; padding-bottom: 22px; }
+.bigcard { width: 392px; height: 136px; margin-top: 8px; border-radius: 26px; background-color: #132125; padding: 14px 18px; flex-direction: column; }
+.brow { width: 356px; height: 104px; flex-direction: row; align-items: center; justify-content: space-between; }
+.bleft { width: 224px; height: 104px; flex-direction: column; justify-content: center; }
+.blabel { color: #9db2b5; font-size: 16px; height: 26px; line-height: 26px; }
+.bnum { color: #ffffff; font-size: 48px; height: 54px; line-height: 54px; font-weight: bold; }
+.bsub { color: #8fa5a8; font-size: 14px; height: 22px; line-height: 22px; }
+.ring { width: 96px; height: 96px; border-radius: 48px; border-width: 5px; border-color: #2a4448; flex-direction: column; align-items: center; justify-content: center; }
+.ring-n { font-size: 32px; height: 40px; line-height: 40px; font-weight: bold; }
+.ring-t { color: #8fa5a8; font-size: 14px; height: 20px; line-height: 20px; }
+.card { width: 392px; height: 160px; margin-top: 12px; border-radius: 24px; background-color: #131d20; padding: 14px 18px; flex-direction: column; }
+.clabel { color: #a8bdc0; font-size: 18px; height: 28px; line-height: 28px; }
+.stack { width: 356px; height: 16px; flex-direction: row; border-radius: 8px; margin-top: 10px; overflow: hidden; }
+.seg { height: 16px; }
+.lg { width: 356px; flex-direction: column; margin-top: 8px; }
+.lgrow { width: 356px; height: 36px; flex-direction: row; align-items: center; justify-content: space-between; }
+.lgc { width: 172px; height: 36px; flex-direction: row; align-items: center; }
+.dot { width: 10px; height: 10px; border-radius: 5px; margin-right: 6px; }
+.lgk { color: #9db2b5; font-size: 16px; height: 26px; line-height: 26px; width: 44px; }
+.lgv { color: #ffffff; font-size: 17px; height: 26px; line-height: 26px; }
+.emptybox { width: 356px; height: 60px; flex-direction: column; margin-top: 10px; }
+.empty { color: #8fa5a8; font-size: 16px; height: 28px; line-height: 28px; }
+.card.chartcard { height: 180px; }
+.crow { width: 356px; height: 28px; flex-direction: row; align-items: center; justify-content: space-between; }
+.cavg { color: #5ee0b0; font-size: 16px; height: 26px; line-height: 26px; }
+.chart { width: 356px; height: 110px; flex-direction: row; justify-content: space-between; align-items: flex-end; margin-top: 4px; }
+.bcol { width: 44px; flex-direction: column; align-items: center; }
+.bval { color: #9db2b5; font-size: 14px; height: 22px; line-height: 22px; }
+.bar { width: 22px; border-radius: 7px; }
+.bx { font-size: 15px; height: 24px; line-height: 24px; margin-top: 2px; }
+.card.advice { height: 148px; background-color: #122022; }
+.atext { color: #cfe7dd; font-size: 17px; line-height: 27px; height: 84px; margin-top: 6px; }
+</style>

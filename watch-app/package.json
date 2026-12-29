@@ -1,0 +1,10 @@
+{
+  "name": "vitality-watch",
+  "version": "1.2.1",
+  "private": true,
+  "description": "元气健康 · Redmi Watch 5 手表端（Xiaomi Vela 快应用）",
+  "scripts": {
+    "build": "aiot build",
+    "release": "aiot release"
+  }
+}

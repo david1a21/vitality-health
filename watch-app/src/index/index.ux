@@ -1,0 +1,281 @@
+<template>
+  <div class="page">
+    <div class="glow"></div>
+    <scroll class="scroll" scroll-y="true">
+      <div class="inner">
+        <div class="hdr">
+          <text class="brand">元气</text>
+          <text class="date">{{dateLine}}</text>
+          <div class="hdr-r">
+            <text class="demo-chip" if="{{chipText}}" onclick="goSettings">{{chipText}}</text>
+            <text class="hbtn" onclick="goSettings">设置</text>
+          </div>
+        </div>
+
+        <div class="hero" onclick="goTrend">
+          <div class="hero-l">
+            <text class="hero-label">今日元气分</text>
+            <div class="hero-numrow">
+              <text class="hero-num" style="color: {{scoreColor}}">{{scoreText}}</text>
+              <text class="hero-unit">分</text>
+            </div>
+            <text class="hero-grade">{{gradeText}}</text>
+          </div>
+          <div class="hero-r">
+            <div class="hrow">
+              <text class="hk">心率</text>
+              <text class="hv">{{hrText}}</text>
+            </div>
+            <div class="hdiv"></div>
+            <div class="hrow">
+              <text class="hk">昨夜睡眠</text>
+              <text class="hv">{{sleepText}}</text>
+            </div>
+            <div class="hdiv"></div>
+            <div class="hrow">
+              <text class="hk">今日步数</text>
+              <text class="hv">{{stepsText}}</text>
+            </div>
+          </div>
+        </div>
+
+        <div class="escban" onclick="goGuard">
+          <div class="eb-l">
+            <text class="eb-t">元气护航</text>
+            <text class="eb-s">{{guardLine}}</text>
+          </div>
+          <text class="eb-go">进入 ›</text>
+        </div>
+
+        <div class="grid">
+          <div class="card" onclick="goHeart">
+            <div class="clabel-row">
+              <div class="dot" style="background-color: #ff7a72"></div>
+              <text class="clabel">心率</text>
+              <text class="carrow">›</text>
+            </div>
+            <div class="vrow">
+              <text class="cval" style="color: {{hrColor}}">{{hrText}}</text>
+              <text class="cunit">bpm</text>
+            </div>
+            <text class="csub">{{hrSub}}</text>
+          </div>
+          <div class="card" onclick="goSleep">
+            <div class="clabel-row">
+              <div class="dot" style="background-color: #b3a2ff"></div>
+              <text class="clabel">睡眠</text>
+              <text class="carrow">›</text>
+            </div>
+            <div class="vrow">
+              <text class="cval" style="color: #ffffff">{{sleepText}}</text>
+            </div>
+            <text class="csub">{{sleepSub}}</text>
+          </div>
+        </div>
+
+        <div class="grid">
+          <div class="card" onclick="goVitals">
+            <div class="clabel-row">
+              <div class="dot" style="background-color: #6cc8ff"></div>
+              <text class="clabel">血氧</text>
+              <text class="carrow">›</text>
+            </div>
+            <div class="vrow">
+              <text class="cval" style="color: {{spo2Color}}">{{spo2Text}}</text>
+              <text class="cunit">%</text>
+            </div>
+            <text class="csub">{{spo2Sub}}</text>
+          </div>
+          <div class="card" onclick="goVitals">
+            <div class="clabel-row">
+              <div class="dot" style="background-color: #ffc65c"></div>
+              <text class="clabel">压力</text>
+              <text class="carrow">›</text>
+            </div>
+            <div class="vrow">
+              <text class="cval" style="color: {{stressColor}}">{{stressText}}</text>
+              <text class="cunit" style="color: {{stressColor}}">{{stressLabel}}</text>
+            </div>
+            <text class="csub">{{stressSub}}</text>
+          </div>
+        </div>
+
+        <div class="act" onclick="goVitals">
+          <div class="act-top">
+            <text class="alabel">步数 · {{kcalText}} 千卡</text>
+            <text class="aval">{{stepsNum}}</text>
+          </div>
+          <div class="bar">
+            <div class="bar-fill" style="width: {{stepW}}px"></div>
+          </div>
+          <text class="asub">目标 {{stepGoal}} 步 · 已完成 {{stepPct}}%</text>
+        </div>
+
+        <div class="qrow">
+          <text class="qbtn" onclick="goHeart">测心率</text>
+          <text class="qbtn" onclick="goRelax">深呼吸</text>
+        </div>
+        <div class="qrow">
+          <text class="qbtn qmain" onclick="goGuard">护航</text>
+          <text class="qbtn" onclick="goTrend">趋势</text>
+        </div>
+        <text class="sync" onclick="onSyncTap">{{syncLine}}</text>
+      </div>
+    </scroll>
+  </div>
+</template>
+
+<script>
+import router from '@system.router'
+
+function f2(n) { return n < 10 ? '0' + n : '' + n }
+function fmtDur(sec) {
+  if (!sec) return '--'
+  const h = Math.floor(sec / 3600)
+  const m = Math.round((sec % 3600) / 60)
+  if (h <= 0) return m + 'm'
+  return h + 'h' + f2(m) + 'm'
+}
+const WEEK = ['周日', '周一', '周二', '周三', '周四', '周五', '周六']
+
+let store = null
+
+export default {
+  private: {
+    dateLine: '', scoreText: '--', scoreColor: '#5ee0b0', gradeText: '等待数据', hrText: '--', hrColor: '#ffffff', hrSub: '', sleepText: '--', sleepSub: '', spo2Text: '--', spo2Color: '#ffffff', spo2Sub: '', stressText: '--', stressColor: '#ffffff', stressLabel: '', stressSub: '', stepsText: '--', stepsNum: '--', kcalText: '0', stepW: 0, stepPct: 0, stepGoal: 8000, tipText: '', chipText: '', guardLine: '', syncLine: ''
+  },
+  onInit() {
+    store = this.$app.$def.data.store
+    this._sub = () => this.render()
+    store.subscribe(this._sub)
+    store.load(() => {
+      this.render()
+      setTimeout(() => { store.refreshHealth(); this.render() }, 400)
+    })
+  },
+  onShow() {
+    if (store.ready) { this.render(); setTimeout(() => { store.refreshHealthThrottled(); this.render() }, 300) }
+  },
+  onDestroy() { store.unsubscribe(this._sub) },
+  onBackPress() { return false },
+
+  render() {
+    if (!store.ready) return
+    const now = new Date()
+    this.dateLine = (now.getMonth() + 1) + '月' + now.getDate() + '日 ' + WEEK[now.getDay()]
+    const day = store.day()
+    const goal = store.db.settings.stepGoal
+    const sc = store.dayScore(day, goal)
+    this.stepGoal = goal
+    if (sc.score != null) {
+      this.scoreText = '' + sc.score
+      this.gradeText = sc.grade
+      this.scoreColor = sc.score >= 90 ? '#5ee0b0' : sc.score >= 75 ? '#9be36f' : sc.score >= 60 ? '#ffc65c' : '#ff7a72'
+    } else {
+      this.scoreText = '--'
+      this.gradeText = '还没有今日数据'
+      this.scoreColor = '#55686b'
+    }
+    // 心率
+    if (day.hrLast) {
+      this.hrText = '' + day.hrLast
+      this.hrColor = store.heartLevel(day.hrLast).color
+    } else { this.hrText = '--'; this.hrColor = '#ffffff' }
+    this.hrSub = (day.hrMin || day.hrMax) ? ('今日 ' + (day.hrMin || '--') + '–' + (day.hrMax || '--') + ' bpm') : '点开测一测实时心率'
+    // 睡眠
+    const sl = day.sleep
+    this.sleepText = sl ? fmtDur(sl.dur) : '--'
+    this.sleepSub = sl ? (sl.score != null ? ('睡眠分 ' + sl.score + ' · ' + (sl.score >= 85 ? '优质' : sl.score >= 75 ? '良好' : sl.score >= 60 ? '一般' : '待改善')) : '昨夜睡眠') : '点开查看睡眠'
+    // 血氧
+    this.spo2Text = day.spo2 ? '' + day.spo2 : '--'
+    this.spo2Color = day.spo2 ? store.spo2Level(day.spo2).color : '#ffffff'
+    this.spo2Sub = day.spo2Min ? ('今日最低 ' + day.spo2Min + '% · ' + store.spo2Level(day.spo2Min).label) : '暂无血氧记录'
+    // 压力
+    const st = store.stressLevel(day.stress)
+    this.stressText = day.stress ? '' + day.stress : '--'
+    this.stressColor = day.stress ? st.color : '#ffffff'
+    this.stressLabel = day.stress ? st.label : ''
+    this.stressSub = day.stressMax ? ('今日峰值 ' + day.stressMax) : '暂无压力记录'
+    // 步数
+    this.stepsText = day.steps ? (day.steps >= 10000 ? (day.steps / 10000).toFixed(1) + '万' : '' + day.steps) : '--'
+    this.stepsNum = day.steps ? '' + day.steps : '0'
+    this.kcalText = '' + (day.kcal || 0)
+    const pct = Math.round(Math.min(1, day.steps / goal) * 100)
+    this.stepPct = pct
+    this.stepW = Math.round(360 * Math.min(1, day.steps / goal))
+    // 护航摘要：能量余额 · 睡眠债 · 现在状态
+    const eb = store.energyBank(), sd = store.sleepDebt(), rh = store.rhythmToday()
+    this.guardLine = '能量 ' + (eb.bal == null ? '--' : eb.bal) + ' · 睡眠债 ' + (sd.valid ? sd.debtH.toFixed(1) + 'h' : '--') + ' · 现在 ' + rh.curTxt
+    // 顶栏状态小标：演示模式 / 真实数据未读到（点它可进设置）
+    if (store.healthBusy) this.chipText = '读取中'
+    else if (store.healthErr) this.chipText = '未读到'
+    else this.chipText = ''
+    // 同步行
+    if (store.connected) {
+      if (store.sending) this.syncLine = '同步中 · 手机已连接'
+      else if (store.dirty) this.syncLine = '有更新待同步 · 点此立即同步'
+      else this.syncLine = '已同步 · 手机已连接'
+    } else this.syncLine = '未连接手机 · 打开手机「元气健康」自动同步'
+  },
+
+  goSettings() { router.push({ uri: '/settings' }) },
+  goHeart() { router.push({ uri: '/heart' }) },
+  goSleep() { router.push({ uri: '/sleep' }) },
+  goVitals() { router.push({ uri: '/vitals' }) },
+  goRelax() { router.push({ uri: '/relax' }) },
+  goTrend() { router.push({ uri: '/trend' }) },
+  goGuard() { router.push({ uri: '/guard' }) },
+  onSyncTap() { store.syncNow(); this.render() }
+}
+</script>
+
+<style>
+.page { width: 432px; height: 514px; background-color: #0a1113; flex-direction: column; align-items: center; overflow: hidden; }
+.glow { position: absolute; left: 220px; top: -120px; width: 320px; height: 320px; border-radius: 160px; background-color: #10292a; opacity: 0.5; }
+.scroll { width: 432px; height: 514px; }
+.inner { width: 432px; height: 1060px; flex-direction: column; align-items: center; padding-bottom: 30px; }
+.hdr { width: 392px; height: 62px; margin-top: 8px; flex-direction: row; align-items: center; justify-content: space-between; }
+.brand { color: #5ee0b0; font-size: 27px; height: 40px; line-height: 40px; font-weight: bold; }
+.date { color: #8fa5a8; font-size: 19px; height: 40px; line-height: 40px; }
+.hdr-r { height: 50px; flex-direction: row; align-items: center; }
+.demo-chip { height: 38px; line-height: 38px; font-size: 17px; color: #ffc65c; background-color: #2a2416; padding: 0px 14px; border-radius: 19px; margin-right: 8px; text-align: center; }
+.hbtn { width: 88px; height: 50px; line-height: 50px; text-align: center; color: #dfeeeb; font-size: 21px; background-color: #17262a; border-radius: 25px; }
+.hero { width: 392px; height: 176px; margin-top: 12px; border-radius: 28px; background-color: #132125; flex-direction: row; align-items: center; padding: 0px 20px; }
+.hero-l { width: 150px; height: 144px; flex-direction: column; justify-content: center; }
+.hero-label { color: #9db2b5; font-size: 18px; height: 28px; line-height: 28px; }
+.hero-numrow { height: 66px; flex-direction: row; align-items: center; margin-top: 2px; }
+.hero-num { font-size: 56px; height: 66px; line-height: 66px; font-weight: bold; }
+.hero-unit { color: #9db2b5; font-size: 19px; height: 30px; line-height: 30px; margin-left: 5px; }
+.hero-grade { color: #cfe7dd; font-size: 17px; height: 28px; line-height: 28px; margin-top: 2px; }
+.hero-r { width: 186px; height: 140px; flex-direction: column; justify-content: center; margin-left: 16px; }
+.hrow { height: 42px; flex-direction: row; align-items: center; justify-content: space-between; }
+.hk { color: #9db2b5; font-size: 17px; height: 30px; line-height: 30px; }
+.hv { color: #ffffff; font-size: 20px; height: 32px; line-height: 32px; font-weight: bold; }
+.hdiv { width: 186px; height: 1px; background-color: #22363b; }
+.grid { width: 392px; flex-direction: row; justify-content: space-between; margin-top: 12px; }
+.card { width: 190px; height: 138px; border-radius: 24px; background-color: #131d20; padding: 12px 14px; flex-direction: column; }
+.clabel-row { height: 28px; flex-direction: row; align-items: center; }
+.dot { width: 10px; height: 10px; border-radius: 5px; margin-right: 7px; }
+.clabel { color: #a8bdc0; font-size: 18px; height: 28px; line-height: 28px; }
+.carrow { color: #5d767a; font-size: 22px; height: 28px; line-height: 28px; margin-left: 5px; }
+.vrow { height: 52px; flex-direction: row; align-items: center; margin-top: 2px; }
+.cval { font-size: 36px; height: 52px; line-height: 52px; font-weight: bold; color: #ffffff; }
+.cunit { color: #93aaad; font-size: 17px; height: 26px; line-height: 26px; margin-left: 5px; }
+.csub { color: #82999c; font-size: 15px; height: 24px; line-height: 24px; }
+.escban { width: 392px; height: 86px; margin-top: 12px; border-radius: 24px; background-color: #12312e; padding: 0px 16px; flex-direction: row; align-items: center; justify-content: space-between; }
+.eb-l { width: 258px; height: 66px; flex-direction: column; justify-content: center; }
+.eb-t { color: #ffffff; font-size: 19px; height: 30px; line-height: 30px; font-weight: bold; }
+.eb-s { color: #a8bdc0; font-size: 15px; height: 26px; line-height: 26px; margin-top: 2px; }
+.eb-go { width: 88px; height: 54px; line-height: 54px; text-align: center; border-radius: 27px; background-color: #173c34; color: #5ee0b0; font-size: 19px; font-weight: bold; }
+.act { width: 392px; height: 110px; margin-top: 12px; border-radius: 24px; background-color: #131d20; padding: 12px 18px; flex-direction: column; }
+.act-top { height: 36px; flex-direction: row; align-items: center; justify-content: space-between; }
+.alabel { color: #a8bdc0; font-size: 18px; height: 32px; line-height: 32px; }
+.aval { color: #ffffff; font-size: 28px; height: 36px; line-height: 36px; font-weight: bold; }
+.bar { width: 356px; height: 8px; border-radius: 4px; background-color: #1f3034; margin-top: 6px; }
+.bar-fill { height: 8px; border-radius: 4px; background-color: #5ee0b0; }
+.asub { color: #82999c; font-size: 15px; height: 24px; line-height: 24px; margin-top: 6px; }
+.qrow { width: 392px; height: 66px; margin-top: 12px; flex-direction: row; justify-content: space-between; }
+.qbtn { width: 190px; height: 66px; line-height: 66px; text-align: center; border-radius: 24px; font-size: 23px; font-weight: bold; color: #dfeeeb; background-color: #17262a; }
+.qmain { background-color: #5ee0b0; color: #06231c; }
+.sync { width: 392px; height: 48px; line-height: 48px; text-align: center; color: #82999c; font-size: 16px; margin-top: 10px; }
+</style>

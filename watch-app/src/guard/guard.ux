@@ -1,0 +1,331 @@
+<template>
+  <div class="page">
+    <div class="glow"></div>
+    <div class="hdr">
+      <text class="hbtn" onclick="goBack">‹ 返回</text>
+      <text class="title">元气护航</text>
+      <text class="hbtn hbtn-ghost"></text>
+    </div>
+
+    <scroll class="scroll" scroll-y="true">
+      <div class="inner">
+
+        <div class="hero">
+          <div class="eh-top">
+            <text class="eh-brand">元气护航</text>
+            <text class="eh-cur" style="color: {{rhCurColor}}">现在 {{rhCurTxt}}</text>
+          </div>
+          <div class="eh-main">
+            <div class="eh-left">
+              <text class="eh-label">能量余额 / 100</text>
+              <div class="eh-numrow">
+                <text class="eh-num" style="color: {{balColor}}">{{balText}}</text>
+                <text class="eh-grade" style="color: {{balColor}}">{{balGrade}}</text>
+              </div>
+            </div>
+            <div class="eh-right">
+              <text class="eh-row">睡眠债 {{debtText}} 小时</text>
+              <text class="eh-row2">预警 {{warnCount}} 条 · 专注 {{focusToday}} 分</text>
+              <text class="eh-row2">建议入睡 {{bedTxt}}</text>
+            </div>
+          </div>
+          <text class="eh-advice" style="color: {{rhCurColor}}">{{rhCurAdvice}}</text>
+        </div>
+
+        <!-- ① 能量银行 -->
+        <div class="card c-bank">
+          <div class="crow">
+            <text class="clabel">① 能量银行</text>
+            <text class="cavg" style="color: {{netColor}}">{{netLine}}</text>
+          </div>
+          <div class="bankrow">
+            <text class="banknum" style="color: {{balColor}}">{{balText}}</text>
+            <text class="bankunit">/ 100</text>
+            <text class="banktag" style="color: {{balColor}}; background-color: {{balBg}}">{{balGrade}}</text>
+          </div>
+          <div class="ebars">
+            <div class="ebar" for="{{b in ebars}}">
+              <text class="ebval" style="color: {{b.vc}}">{{b.v}}</text>
+              <div class="ebar-fill" style="height: {{b.h}}px; background-color: {{b.c}}"></div>
+              <text class="ebx">{{b.x}}</text>
+            </div>
+          </div>
+          <text class="clines">{{bankLine1}}</text>
+        </div>
+
+        <!-- ② 睡眠债账本 -->
+        <div class="card c-debt">
+          <div class="crow">
+            <text class="clabel">② 睡眠债账本</text>
+            <text class="cavg">目标 {{debtGoal}} 小时</text>
+          </div>
+          <div class="debtrow">
+            <text class="debtnum" style="color: {{debtColor}}">{{debtText}}</text>
+            <text class="debtunit">小时 · 近 7 天</text>
+            <text class="debttag" style="color: {{debtColor}}; background-color: {{debtBg}}">{{debtLabel}}</text>
+          </div>
+          <div class="dboxes">
+            <div class="dbox">
+              <text class="dbs">建议入睡</text>
+              <text class="dbv">{{bedTxt}}</text>
+            </div>
+            <div class="dbox">
+              <text class="dbs">今晚需睡</text>
+              <text class="dbv">{{needTxt}}</text>
+            </div>
+            <div class="dbox">
+              <text class="dbs">最多补觉</text>
+              <text class="dbv">{{extraTxt}}</text>
+            </div>
+          </div>
+          <text class="clines">多睡最多抵一半，每天最多抵 30 分钟</text>
+        </div>
+
+        <!-- ③ 今日精力地图 -->
+        <div class="card c-rh">
+          <div class="crow">
+            <text class="clabel">③ 今日精力地图</text>
+            <text class="cavg">静息 {{restTxt}} bpm</text>
+          </div>
+          <div class="rhrow">
+            <div class="rhcell" for="{{c in rhCells}}" style="background-color: {{c}}"></div>
+          </div>
+          <div class="rhaxis">
+            <text class="rha">0点</text>
+            <text class="rha">6</text>
+            <text class="rha">12</text>
+            <text class="rha">18</text>
+            <text class="rha">24</text>
+          </div>
+          <text class="rhadvice" style="color: {{rhCurColor}}">{{rhCurAdvice}}</text>
+          <text class="rhlines">高能时段 {{rhHiTxt}}</text>
+          <text class="rhlines">低谷时段 {{rhLoTxt}}</text>
+        </div>
+
+        <!-- ④ 身体预警雷达 -->
+        <div class="card c-radar">
+          <div class="crow">
+            <text class="clabel">④ 身体预警雷达</text>
+            <text class="cavg" style="color: {{warnColor}}">{{warnHead}}</text>
+          </div>
+          <div class="okrow" if="{{!warnItems.length}}">
+            <text class="okbig" style="color: {{warnColor}}">{{warnBig}}</text>
+            <text class="oksub">{{warnSub}}</text>
+          </div>
+          <text class="wline" for="{{w in warnItems}}" style="color: {{w.c}}">· {{w.t}}</text>
+          <text class="radar-note">只做提醒，不是诊断；指标正常时也会明确告诉你</text>
+        </div>
+
+        <!-- ⑤ 学习专注 -->
+        <div class="card c-focus" onclick="goFocus">
+          <div class="crow">
+            <text class="clabel">⑤ 学习专注</text>
+            <text class="cavg">专注 + 心率联动</text>
+          </div>
+          <div class="fstat">
+            <text class="fbig">今日 {{focusToday}} 分</text>
+            <text class="fsmall">本周 {{focusWeek}} 分 · {{focusCnt}} 次</text>
+          </div>
+          <text class="fbtn" onclick="goFocus">开始专注计时 ›</text>
+        </div>
+
+        <text class="note">以上 5 项是手表端原创，手表自带健康应用没有。</text>
+        <text class="note note2">数据只保存在手表，仅供日常参考，不能替代医生诊断。</text>
+      </div>
+    </scroll>
+  </div>
+</template>
+
+<script>
+import router from '@system.router'
+
+function clamp(v, a, b) { return Math.min(b, Math.max(a, v)) }
+function sign(v) { return v > 0 ? '+' + v : (v < 0 ? '' + v : '0') }
+
+let store = null
+
+export default {
+  private: {
+    balText: '--', balGrade: '等待', balColor: '#5ee0b0', balBg: '#17352f',
+    netLine: '', netColor: '#8fa5a8', bankLine1: '', ebars: [],
+    debtText: '--', debtLabel: '暂无数据', debtColor: '#8fa5a8', debtBg: '#1a2a2e', debtGoal: 7.5,
+    bedTxt: '23:30', needTxt: '7.5 小时', extraTxt: '0 分钟',
+    rhCells: [], restTxt: '60', rhCurTxt: '--', rhCurColor: '#8fa5a8', rhCurAdvice: '', rhHiTxt: '--', rhLoTxt: '--',
+    warnCount: 0, warnHead: '数据积累中', warnColor: '#5ee0b0', warnBig: '数据积累中', warnSub: '再同步一天数据后开始扫描', warnItems: [],
+    focusToday: '0', focusWeek: '0', focusCnt: '0'
+  },
+  onInit() {
+    store = this.$app.$def.data.store
+    this._sub = () => this.render()
+    store.subscribe(this._sub)
+    store.load(() => {
+      this.render()
+      setTimeout(() => { store.refreshHealth(); this.render() }, 350)
+    })
+  },
+  onShow() {
+    if (store.ready) { this.render(); setTimeout(() => { store.refreshHealthThrottled(); this.render() }, 250) }
+  },
+  onDestroy() { store.unsubscribe(this._sub) },
+
+  render() {
+    if (!store.ready) return
+    const bank = store.energyBank()
+    const debt = store.sleepDebt()
+    const rh = store.rhythmToday()
+    const radar = store.radarSignals()
+    const fs = store.focusStats()
+
+    // ① 能量银行
+    if (bank.bal == null) {
+      this.balText = '--'; this.balGrade = '等待数据'; this.balColor = '#8fa5a8'; this.balBg = '#1a2a2e'
+      this.netLine = '暂无记录'; this.netColor = '#8fa5a8'; this.bankLine1 = '戴上手表同步一天后开始记账'; this.ebars = []
+    } else {
+      const b = bank.bal
+      this.balText = '' + b
+      this.balGrade = b >= 80 ? '充盈' : b >= 60 ? '平稳' : b >= 40 ? '偏低' : '透支'
+      this.balColor = b >= 60 ? '#5ee0b0' : b >= 40 ? '#ffc65c' : '#ff7a72'
+      this.balBg = b >= 60 ? '#17352f' : b >= 40 ? '#3a2f18' : '#3a2020'
+      const e = bank.today
+      if (e) {
+        this.netLine = '今日 ' + sign(e.net)
+        this.netColor = e.net >= 0 ? '#5ee0b0' : '#ff7a72'
+        this.bankLine1 = '回充 ' + e.income + ' · 消耗 ' + e.spend + ' · 熬夜 -' + e.late
+      } else {
+        this.netLine = '今日暂无'; this.netColor = '#8fa5a8'; this.bankLine1 = '今天还没有手表数据'
+      }
+      let mx = 1
+      bank.hist.forEach(x => { mx = Math.max(mx, Math.abs(x.net)) })
+      this.ebars = bank.hist.map(x => ({
+        v: sign(x.net),
+        h: Math.max(4, Math.round(Math.abs(x.net) / mx * 34)),
+        c: x.net >= 0 ? '#5ee0b0' : '#ff7a72',
+        vc: x.net >= 0 ? '#5ee0b0' : '#ff7a72',
+        x: x.k.slice(5).replace('-', '/')
+      }))
+    }
+
+    // ② 睡眠债
+    this.debtText = debt.valid ? debt.debtH.toFixed(1) : '--'
+    this.debtLabel = debt.label
+    this.debtColor = debt.valid ? debt.color : '#8fa5a8'
+    this.debtBg = debt.debtH <= 1 ? '#17352f' : debt.debtH <= 6 ? '#3a2f18' : '#3a2020'
+    this.debtGoal = '7.5'
+    this.bedTxt = debt.valid ? debt.bedTxt : '--'
+    this.needTxt = debt.valid ? debt.totalH.toFixed(1) + ' 小时' : '--'
+    this.extraTxt = debt.valid ? debt.extraMin + ' 分钟' : '--'
+
+    // ③ 精力地图
+    this.rhCells = rh.cells
+    this.restTxt = '' + rh.rest
+    this.rhCurTxt = rh.curTxt
+    this.rhCurColor = rh.curColor
+    this.rhCurAdvice = rh.curAdvice
+    this.rhHiTxt = rh.hiTxt
+    this.rhLoTxt = rh.loTxt
+
+    // ④ 预警雷达
+    if (!radar.enough) {
+      this.warnCount = 0; this.warnHead = '数据积累中'; this.warnColor = '#8fa5a8'
+      this.warnBig = '数据积累中'; this.warnSub = '再同步一天后开始扫描'; this.warnItems = []
+    } else {
+      this.warnCount = radar.items.length
+      this.warnHead = radar.items.length ? (radar.items.length + ' 条需留意') : '一切平稳'
+      this.warnColor = radar.level === 'red' ? '#ff7a72' : radar.level === 'amber' ? '#ffc65c' : '#5ee0b0'
+      this.warnBig = '一切平稳'
+      this.warnSub = '静息心率、睡眠、压力、血氧暂无异常'
+      this.warnItems = radar.items.slice(0, 3).map(x => ({ t: x.text, c: x.lv === 'red' ? '#ff7a72' : '#ffc65c' }))
+    }
+
+    // ⑤ 专注
+    this.focusToday = '' + fs.todayMin
+    this.focusWeek = '' + fs.weekMin
+    this.focusCnt = '' + fs.weekCnt
+  },
+
+  goBack() { router.back() },
+  goFocus() { router.push({ uri: '/focus' }) }
+}
+</script>
+
+<style>
+.page { width: 432px; height: 514px; background-color: #0a1113; flex-direction: column; align-items: center; overflow: hidden; }
+.glow { position: absolute; left: 220px; top: -120px; width: 320px; height: 320px; border-radius: 160px; background-color: #10292a; opacity: 0.55; }
+.hdr { width: 326px; height: 52px; margin-top: 4px; flex-direction: row; align-items: center; justify-content: space-between; }
+.hbtn { width: 92px; height: 48px; line-height: 48px; text-align: center; color: #dfeeeb; font-size: 20px; background-color: #17262a; border-radius: 24px; }
+.hbtn-ghost { background-color: #0a1113; }
+.title { color: #ffffff; font-size: 23px; height: 34px; line-height: 34px; font-weight: bold; }
+.scroll { width: 432px; height: 456px; }
+.inner { width: 432px; height: 1480px; flex-direction: column; align-items: center; padding-bottom: 16px; }
+
+.hero { width: 392px; height: 198px; margin-top: 8px; border-radius: 26px; background-color: #12312e; padding: 14px 18px; flex-direction: column; }
+.eh-top { width: 356px; height: 30px; flex-direction: row; align-items: center; justify-content: space-between; }
+.eh-brand { color: #5ee0b0; font-size: 19px; height: 30px; line-height: 30px; font-weight: bold; }
+.eh-cur { font-size: 17px; height: 30px; line-height: 30px; font-weight: bold; }
+.eh-main { width: 356px; height: 100px; flex-direction: row; align-items: center; margin-top: 6px; }
+.eh-left { width: 172px; height: 96px; flex-direction: column; justify-content: center; }
+.eh-label { color: #9db2b5; font-size: 16px; height: 26px; line-height: 26px; }
+.eh-numrow { height: 66px; flex-direction: row; align-items: center; }
+.eh-num { font-size: 54px; height: 66px; line-height: 66px; font-weight: bold; }
+.eh-grade { font-size: 18px; height: 28px; line-height: 28px; font-weight: bold; margin-left: 8px; }
+.eh-right { width: 180px; height: 96px; flex-direction: column; justify-content: center; margin-left: 4px; }
+.eh-row { color: #ffffff; font-size: 19px; height: 32px; line-height: 32px; font-weight: bold; }
+.eh-row2 { color: #a8bdc0; font-size: 15px; height: 27px; line-height: 27px; }
+.eh-advice { width: 356px; height: 30px; line-height: 30px; font-size: 16px; font-weight: bold; margin-top: 4px; }
+
+.card { width: 392px; border-radius: 24px; background-color: #131d20; padding: 14px 18px; flex-direction: column; margin-top: 12px; }
+.c-bank { height: 256px; }
+.c-debt { height: 232px; }
+.c-rh { height: 240px; }
+.c-radar { height: 216px; }
+.c-focus { height: 178px; }
+.crow { width: 356px; height: 30px; flex-direction: row; align-items: center; justify-content: space-between; }
+.clabel { color: #ffffff; font-size: 19px; height: 30px; line-height: 30px; font-weight: bold; }
+.cavg { color: #9db2b5; font-size: 15px; height: 26px; line-height: 26px; }
+.clines { width: 356px; color: #8fa5a8; font-size: 15px; height: 24px; line-height: 24px; margin-top: 6px; }
+
+/* 能量银行 */
+.bankrow { width: 356px; height: 52px; flex-direction: row; align-items: center; }
+.banknum { font-size: 42px; height: 52px; line-height: 52px; font-weight: bold; }
+.bankunit { color: #9db2b5; font-size: 16px; height: 52px; line-height: 52px; margin-left: 4px; }
+.banktag { font-size: 16px; height: 32px; line-height: 32px; padding: 0px 14px; border-radius: 16px; margin-left: 12px; font-weight: bold; }
+.ebars { width: 356px; height: 112px; flex-direction: row; justify-content: space-between; align-items: flex-end; margin-top: 6px; }
+.ebar { width: 46px; height: 112px; flex-direction: column; align-items: center; justify-content: flex-end; }
+.ebval { font-size: 14px; height: 22px; line-height: 22px; }
+.ebar-fill { width: 20px; border-radius: 7px; margin-top: 4px; }
+.ebx { color: #8fa5a8; font-size: 14px; height: 22px; line-height: 22px; margin-top: 4px; }
+
+/* 睡眠债 */
+.debtrow { width: 356px; height: 56px; margin-top: 2px; flex-direction: row; align-items: center; }
+.debtnum { font-size: 44px; height: 56px; line-height: 56px; font-weight: bold; }
+.debtunit { color: #9db2b5; font-size: 16px; height: 56px; line-height: 56px; margin-left: 4px; }
+.debttag { font-size: 15px; height: 32px; line-height: 32px; padding: 0px 12px; border-radius: 16px; margin-left: 8px; font-weight: bold; }
+.dboxes { width: 356px; height: 78px; flex-direction: row; justify-content: space-between; margin-top: 8px; }
+.dbox { width: 112px; height: 78px; border-radius: 16px; background-color: #1a2a2e; flex-direction: column; align-items: center; justify-content: center; }
+.dbs { color: #9db2b5; font-size: 14px; height: 24px; line-height: 24px; }
+.dbv { color: #ffffff; font-size: 20px; height: 32px; line-height: 32px; font-weight: bold; margin-top: 2px; }
+
+/* 精力地图 */
+.rhrow { width: 356px; height: 34px; flex-direction: row; margin-top: 8px; }
+.rhcell { width: 12px; height: 30px; border-radius: 6px; margin-right: 2px; }
+.rhaxis { width: 356px; height: 24px; flex-direction: row; justify-content: space-between; margin-top: 4px; }
+.rha { color: #8fa5a8; font-size: 14px; height: 24px; line-height: 24px; }
+.rhadvice { width: 356px; height: 30px; line-height: 30px; font-size: 16px; font-weight: bold; margin-top: 8px; }
+.rhlines { width: 356px; color: #a8bdc0; font-size: 15px; height: 26px; line-height: 26px; }
+
+/* 预警雷达 */
+.okrow { width: 356px; height: 76px; flex-direction: column; justify-content: center; margin-top: 4px; }
+.okbig { font-size: 28px; height: 42px; line-height: 42px; font-weight: bold; }
+.oksub { color: #a8bdc0; font-size: 16px; height: 28px; line-height: 28px; margin-top: 2px; }
+.wline { width: 356px; font-size: 17px; height: 32px; line-height: 32px; margin-top: 4px; }
+.radar-note { width: 356px; color: #8fa5a8; font-size: 14px; height: 24px; line-height: 24px; margin-top: 8px; }
+
+/* 学习专注入口 */
+.fstat { width: 356px; height: 46px; flex-direction: row; align-items: center; justify-content: space-between; margin-top: 4px; }
+.fbig { color: #ffffff; font-size: 24px; height: 42px; line-height: 42px; font-weight: bold; }
+.fsmall { color: #a8bdc0; font-size: 16px; height: 30px; line-height: 30px; }
+.fbtn { width: 356px; height: 62px; line-height: 62px; text-align: center; border-radius: 31px; background-color: #5ee0b0; color: #06231c; font-size: 23px; font-weight: bold; margin-top: 8px; }
+
+.note { width: 376px; color: #8fa5a8; font-size: 14px; height: 26px; line-height: 26px; text-align: center; margin-top: 14px; }
+.note2 { margin-top: 0px; }
+</style>

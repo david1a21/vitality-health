@@ -1,0 +1,250 @@
+<template>
+  <div class="page">
+    <div class="glow"></div>
+    <div class="hdr">
+      <text class="hbtn" onclick="goBack">‹ 返回</text>
+      <text class="title">学习专注</text>
+      <text class="hbtn hbtn-ghost"></text>
+    </div>
+
+    <scroll class="scroll" scroll-y="true">
+      <div class="inner">
+
+        <!-- 设置 / 开始 -->
+        <div class="card c-setup" if="{{!running}}">
+          <text class="slabel">选择科目</text>
+          <div class="srow">
+            <text class="schip" style="color: {{s0c}}; background-color: {{s0b}}" onclick="pickS0">数学</text>
+            <text class="schip" style="color: {{s1c}}; background-color: {{s1b}}" onclick="pickS1">英语</text>
+            <text class="schip" style="color: {{s2c}}; background-color: {{s2b}}" onclick="pickS2">语文</text>
+            <text class="schip" style="color: {{s3c}}; background-color: {{s3b}}" onclick="pickS3">文综</text>
+            <text class="schip" style="color: {{s4c}}; background-color: {{s4b}}" onclick="pickS4">其他</text>
+          </div>
+          <text class="slabel slabel2">专注时长</text>
+          <div class="mrow">
+            <text class="mchip" style="color: {{m25c}}; background-color: {{m25b}}" onclick="pickM25">25 分钟</text>
+            <text class="mchip" style="color: {{m45c}}; background-color: {{m45b}}" onclick="pickM45">45 分钟</text>
+            <text class="mchip" style="color: {{m60c}}; background-color: {{m60b}}" onclick="pickM60">60 分钟</text>
+          </div>
+          <text class="startbtn" onclick="start">开始专注</text>
+        </div>
+
+        <!-- 计时中 -->
+        <div class="card c-run" if="{{running}}">
+          <div class="runtop">
+            <text class="runlabel">正在专注</text>
+            <text class="runsubj">{{runTitle}}</text>
+          </div>
+          <text class="clock">{{timeText}}</text>
+          <text class="runhint">切到别的页面也会继续计时，结束震动提醒</text>
+          <text class="cancelbtn" onclick="cancel">提前结束</text>
+        </div>
+
+        <!-- 我的专注 -->
+        <div class="card c-stats">
+          <div class="crow">
+            <text class="clabel">我的专注</text>
+            <text class="cavg">本周 {{weekCnt}} 次 · 共 {{total}} 次</text>
+          </div>
+          <div class="fboxes">
+            <div class="fbox">
+              <text class="fbs">今日专注</text>
+              <text class="fbv">{{todayMin}} 分钟</text>
+            </div>
+            <div class="fbox">
+              <text class="fbs">本周累计</text>
+              <text class="fbv">{{weekMin}} 分钟</text>
+            </div>
+            <div class="fbox">
+              <text class="fbs">专注心率</text>
+              <text class="fbv" style="color: {{hrColor}}">{{hrAvgText}}</text>
+            </div>
+          </div>
+          <text class="hrline">{{hrHint}}</text>
+          <text class="doneline" style="color: {{doneColor}}">{{doneLine}}</text>
+        </div>
+
+        <!-- 最近专注 -->
+        <div class="card c-logs">
+          <div class="crow">
+            <text class="clabel">最近专注</text>
+            <text class="cavg">只保存在手表</text>
+          </div>
+          <text class="emptylog" if="{{!logs.length}}">还没有专注记录，选好科目开始第一次吧。</text>
+          <div class="frow" for="{{r in logs}}">
+            <text class="fl">{{r.l}}</text>
+            <text class="fr" style="color: {{r.rc}}">{{r.r}}</text>
+          </div>
+        </div>
+
+        <text class="note">专注计时 + 心率联动为手表端原创功能，手表自带应用没有。</text>
+      </div>
+    </scroll>
+  </div>
+</template>
+
+<script>
+import router from '@system.router'
+
+const SUBJ = ['数学', '英语', '语文', '文综', '其他']
+const MINS = [25, 45, 60]
+
+function f2(n) { return n < 10 ? '0' + n : '' + n }
+function sign(v) { return v > 0 ? '+' + v : '' + v }
+
+let store = null
+
+export default {
+  private: {
+    running: false, timeText: '25:00', runTitle: '数学 · 25 分钟',
+    selSubj: '数学', selMin: 25,
+    s0c: '#06231c', s0b: '#5ee0b0', s1c: '#cfe7dd', s1b: '#1a2a2e', s2c: '#cfe7dd', s2b: '#1a2a2e', s3c: '#cfe7dd', s3b: '#1a2a2e', s4c: '#cfe7dd', s4b: '#1a2a2e',
+    m25c: '#06231c', m25b: '#5ee0b0', m45c: '#cfe7dd', m45b: '#1a2a2e', m60c: '#cfe7dd', m60b: '#1a2a2e',
+    todayMin: 0, weekMin: 0, weekCnt: 0, total: 0, hrAvgText: '--', hrColor: '#ffffff', hrHint: '完成一次专注后，这里显示专注时心率与静息的对比',
+    doneLine: '', doneColor: '#5ee0b0', logs: []
+  },
+  onInit() {
+    store = this.$app.$def.data.store
+    this._wasRunning = false
+    this._sub = () => this.render()
+    store.subscribe(this._sub)
+    store.load(() => { this.render(); setTimeout(() => this.render(), 180) })
+  },
+  onShow() { if (store.ready) { this.render(); setTimeout(() => this.render(), 120) } },
+  onDestroy() { store.unsubscribe(this._sub) },
+
+  syncChips() {
+    const sc = (i) => this.selSubj === SUBJ[i] ? '#06231c' : '#cfe7dd'
+    const sb = (i) => this.selSubj === SUBJ[i] ? '#5ee0b0' : '#1a2a2e'
+    this.s0c = sc(0); this.s0b = sb(0)
+    this.s1c = sc(1); this.s1b = sb(1)
+    this.s2c = sc(2); this.s2b = sb(2)
+    this.s3c = sc(3); this.s3b = sb(3)
+    this.s4c = sc(4); this.s4b = sb(4)
+    const mc = (i) => this.selMin === MINS[i] ? '#06231c' : '#cfe7dd'
+    const mb = (i) => this.selMin === MINS[i] ? '#5ee0b0' : '#1a2a2e'
+    this.m25c = mc(0); this.m25b = mb(0)
+    this.m45c = mc(1); this.m45b = mb(1)
+    this.m60c = mc(2); this.m60b = mb(2)
+  },
+  pickS0() { this.selSubj = SUBJ[0]; this.syncChips() },
+  pickS1() { this.selSubj = SUBJ[1]; this.syncChips() },
+  pickS2() { this.selSubj = SUBJ[2]; this.syncChips() },
+  pickS3() { this.selSubj = SUBJ[3]; this.syncChips() },
+  pickS4() { this.selSubj = SUBJ[4]; this.syncChips() },
+  pickM25() { this.selMin = MINS[0]; this.syncChips() },
+  pickM45() { this.selMin = MINS[1]; this.syncChips() },
+  pickM60() { this.selMin = MINS[2]; this.syncChips() },
+
+  start() {
+    this.doneLine = ''
+    store.startFocus(this.selSubj, this.selMin)
+    this.render()
+  },
+  cancel() {
+    const recorded = store.finishFocusEarly()
+    if (!recorded) { this.doneLine = ''; this._wasRunning = false }
+    this.render()
+  },
+
+  render() {
+    if (!store.ready) return
+    const a = store.db.focusActive
+    const running = !!a
+    this.running = running
+    if (running) {
+      const left = Math.max(0, Math.ceil((a.endAt - Date.now()) / 1000))
+      const mm = Math.floor(left / 60), ss = left % 60
+      this.timeText = f2(mm) + ':' + f2(ss)
+      this.runTitle = a.subject + ' · ' + a.min + ' 分钟'
+    } else if (this._wasRunning) {
+      // 刚刚自动完成
+      const fs0 = store.focusStats()
+      const last = fs0.recent && fs0.recent.length ? fs0.recent[0] : null
+      if (last && (Date.now() - last.ts) < 20000) {
+        let t = (last.early ? '✓ 提前结束：' : '✓ 完成：') + last.subject + ' ' + last.min + ' 分钟'
+        if (last.hrAvg > 0 && last.hrBase > 0) t += ' · 心率 ' + last.hrAvg + '（' + sign(last.hrAvg - last.hrBase) + '）'
+        this.doneLine = t
+      } else {
+        this.doneLine = ''
+      }
+    }
+    this._wasRunning = running
+
+    const fs = store.focusStats()
+    this.todayMin = fs.todayMin
+    this.weekMin = fs.weekMin
+    this.weekCnt = fs.weekCnt
+    this.total = fs.total
+    if (fs.avgDelta != null) {
+      this.hrAvgText = (fs.avgDelta >= 0 ? '+' : '') + fs.avgDelta + ' bpm'
+      this.hrColor = fs.avgDelta >= 0 ? '#5ee0b0' : '#ffc65c'
+      this.hrHint = fs.avgDelta >= 0
+        ? ('专注时心率平均比静息高 ' + fs.avgDelta + ' bpm：大脑正处在高投入状态')
+        : ('专注时心率平均比静息低 ' + Math.abs(fs.avgDelta) + ' bpm：这次很放松')
+    } else {
+      this.hrAvgText = '--'; this.hrColor = '#ffffff'; this.hrHint = '完成一次专注后，这里显示专注时心率与静息的对比'
+    }
+    this.logs = fs.recent.map(r => {
+      const dt = r.day ? r.day.slice(5).replace('-', '/') : '--'
+      const l = dt + ' · ' + r.subject + ' ' + r.min + ' 分'
+      if (r.hrAvg > 0 && r.hrBase > 0) {
+        const d = r.hrAvg - r.hrBase
+        return { l, r: '心率 ' + r.hrAvg + ' ' + sign(d), rc: d >= 0 ? '#5ee0b0' : '#ffc65c' }
+      }
+      return { l, r: '心率 --', rc: '#7e969a' }
+    })
+    if (!this.running) this.syncChips()
+  },
+
+  goBack() { router.back() }
+}
+</script>
+
+<style>
+.page { width: 432px; height: 514px; background-color: #0a1113; flex-direction: column; align-items: center; overflow: hidden; }
+.glow { position: absolute; left: 220px; top: -120px; width: 320px; height: 320px; border-radius: 160px; background-color: #10292a; opacity: 0.55; }
+.hdr { width: 326px; height: 52px; margin-top: 4px; flex-direction: row; align-items: center; justify-content: space-between; }
+.hbtn { width: 92px; height: 48px; line-height: 48px; text-align: center; color: #dfeeeb; font-size: 20px; background-color: #17262a; border-radius: 24px; }
+.hbtn-ghost { background-color: #0a1113; }
+.title { color: #ffffff; font-size: 23px; height: 34px; line-height: 34px; font-weight: bold; }
+.scroll { width: 432px; height: 456px; }
+.inner { width: 432px; height: 790px; flex-direction: column; align-items: center; padding-bottom: 16px; }
+
+.card { width: 392px; border-radius: 22px; background-color: #131d20; padding: 12px 18px; flex-direction: column; margin-top: 8px; }
+.c-setup { height: 246px; }
+.c-run { height: 246px; background-color: #12312e; }
+.c-stats { height: 176px; }
+.c-logs { height: 170px; }
+
+.slabel { width: 356px; color: #9db2b5; font-size: 15px; height: 24px; line-height: 24px; }
+.slabel2 { margin-top: 10px; }
+.srow { width: 356px; height: 46px; flex-direction: row; justify-content: space-between; margin-top: 4px; }
+.schip { width: 64px; height: 52px; line-height: 52px; text-align: center; border-radius: 14px; font-size: 17px; font-weight: bold; }
+.mrow { width: 356px; height: 46px; flex-direction: row; justify-content: space-between; margin-top: 4px; }
+.mchip { width: 112px; height: 52px; line-height: 52px; text-align: center; border-radius: 14px; font-size: 17px; font-weight: bold; }
+.startbtn { width: 356px; height: 62px; line-height: 62px; text-align: center; border-radius: 31px; background-color: #5ee0b0; color: #06231c; font-size: 21px; font-weight: bold; margin-top: 12px; }
+
+.runtop { width: 356px; height: 28px; flex-direction: row; align-items: center; justify-content: space-between; }
+.runlabel { color: #5ee0b0; font-size: 16px; height: 26px; line-height: 26px; font-weight: bold; }
+.runsubj { color: #cfe7dd; font-size: 16px; height: 26px; line-height: 26px; }
+.clock { width: 356px; height: 96px; line-height: 96px; text-align: center; color: #ffffff; font-size: 78px; font-weight: bold; margin-top: 2px; }
+.runhint { width: 356px; height: 24px; line-height: 24px; text-align: center; color: #9db2b5; font-size: 13px; }
+.cancelbtn { width: 356px; height: 58px; line-height: 58px; text-align: center; border-radius: 29px; background-color: #1c3536; color: #dfeeeb; font-size: 19px; margin-top: 10px; }
+
+.crow { width: 356px; height: 28px; flex-direction: row; align-items: center; justify-content: space-between; }
+.clabel { color: #ffffff; font-size: 18px; height: 28px; line-height: 28px; font-weight: bold; }
+.cavg { color: #8fa5a8; font-size: 14px; height: 24px; line-height: 24px; }
+.fboxes { width: 356px; height: 62px; flex-direction: row; justify-content: space-between; margin-top: 2px; }
+.fbox { width: 112px; height: 60px; border-radius: 14px; background-color: #1a2a2e; flex-direction: column; align-items: center; justify-content: center; }
+.fbs { color: #8fa5a8; font-size: 12px; height: 20px; line-height: 20px; }
+.fbv { color: #ffffff; font-size: 17px; height: 28px; line-height: 28px; font-weight: bold; }
+.hrline { width: 356px; color: #9db2b5; font-size: 13px; height: 22px; line-height: 22px; margin-top: 4px; }
+.doneline { width: 356px; font-size: 13px; height: 22px; line-height: 22px; }
+.c-logs { height: 192px; }
+.emptylog { width: 356px; color: #7e969a; font-size: 14px; height: 24px; line-height: 24px; margin-top: 6px; }
+.frow { width: 356px; height: 30px; flex-direction: row; align-items: center; justify-content: space-between; margin-top: 2px; }
+.fl { color: #cfe7dd; font-size: 14px; height: 28px; line-height: 28px; }
+.fr { font-size: 14px; height: 28px; line-height: 28px; font-weight: bold; }
+.note { width: 376px; color: #5f777b; font-size: 13px; height: 22px; line-height: 22px; text-align: center; margin-top: 8px; }
+</style>

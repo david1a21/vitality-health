@@ -1,0 +1,183 @@
+<template>
+  <div class="page">
+    <div class="hdr">
+      <text class="hbtn" onclick="goBack">‹ 返回</text>
+      <text class="title">设置</text>
+      <text class="hbtn hbtn-ghost"></text>
+    </div>
+    <scroll class="scroll" scroll-y="true">
+      <div class="inner">
+        <div class="card c-diag">
+          <div class="crow">
+            <text class="clabel">健康数据自检</text>
+            <text class="status" style="color: {{stateColor}}; background-color: {{stateBg}}">{{stateText}}</text>
+          </div>
+          <div class="row" for="{{it in diag.items}}">
+            <text class="rk">{{it.k}}</text>
+            <text class="rv" style="color: {{it.c}}">{{it.v}}</text>
+          </div>
+          <text class="msgL" style="color: {{msgColor}}">{{diagMsg}}</text>
+          <text class="readbtn" style="background-color: {{readBg}}; color: {{readFg}}" onclick="recheck">{{readText}}</text>
+        </div>
+
+        <div class="card c-sync">
+          <div class="crow">
+            <text class="clabel">手机同步</text>
+            <text class="dot" style="background-color: {{connColor}}"></text>
+          </div>
+          <text class="line">{{connText}}</text>
+          <text class="sub">{{syncDetail}}</text>
+          <text class="btn main" onclick="onSync">立即同步到手机</text>
+        </div>
+
+        <div class="card c-pref">
+          <text class="clabel">偏好</text>
+          <div class="row" onclick="toggleVibe">
+            <text class="rk">震动提示</text>
+            <text class="rv" style="color: {{vibeColor}}">{{vibeText}}</text>
+          </div>
+          <div class="row" onclick="cycleRelax">
+            <text class="rk">默认呼吸练习</text>
+            <text class="rv">{{relaxText}}</text>
+          </div>
+          <div class="row" onclick="cycleGoal">
+            <text class="rk">每日步数目标</text>
+            <text class="rv">{{goalText}}</text>
+          </div>
+        </div>
+
+        <div class="card c-about">
+          <text class="clabel">关于</text>
+          <text class="subS">元气 · Redmi Watch 5 手表端 v1.3.2</text>
+          <div class="about-lines">
+            <text class="aline">健康数据由手机端读取「小米运动健康」后同步到手表</text>
+            <text class="aline">（心率、血氧、压力、睡眠、步数、卡路里）</text>
+            <text class="aline">分析结果仅供日常参考，不能替代医生诊断。</text>
+            <text class="aline">数据只保存在手表和你的手机里，不上传云端。</text>
+          </div>
+        </div>
+      </div>
+    </scroll>
+  </div>
+</template>
+
+<script>
+import router from '@system.router'
+
+function f2(n) { return n < 10 ? '0' + n : '' + n }
+const GOALS = [4000, 6000, 8000, 10000, 12000]
+const RELAX = [60, 120, 180]
+
+let store = null
+
+export default {
+  private: {
+    connColor: '#55686b', connText: '', syncDetail: '', vibeText: '开', vibeColor: '#5ee0b0', relaxText: '2 分钟', goalText: '8000 步',
+    diag: { items: [] }, diagMsg: '', msgColor: '#7e969a', stateText: '读取中', stateColor: '#ffc65c', stateBg: '#2a2416', readText: '刷新同步状态', readBg: '#5ee0b0', readFg: '#06231c'
+  },
+  onInit() {
+    store = this.$app.$def.data.store
+    this._sub = () => this.render()
+    store.subscribe(this._sub)
+    store.load(() => this.render())
+  },
+  onShow() { if (store.ready) { this.render(); setTimeout(() => { store.refreshHealthThrottled(30000); this.render() }, 300) } },
+  onDestroy() { store.unsubscribe(this._sub) },
+
+  render() {
+    if (!store.ready) return
+    const s = store.db.settings
+    this.connColor = store.connected ? '#5ee0b0' : '#55686b'
+    this.connText = store.connected ? '手机已连接（元气健康）' : '手机未连接：在手机上打开「元气健康」即可自动连接'
+    let sd = ''
+    if (store.sending) sd = '正在同步…'
+    else if (store.syncMsg) sd = store.syncMsg
+    if (store.syncedAt) sd += (sd ? ' · ' : '') + '上次同步 ' + this.hhmm(store.syncedAt)
+    if (store.dirty) sd += (sd ? ' · ' : '') + '有新的本地数据待同步'
+    this.syncDetail = sd || '每天的健康记录会保存在手表本地，连上手机后自动同步'
+    this.vibeText = s.vibe === false ? '关' : '开'
+    this.vibeColor = s.vibe === false ? '#8fa5a8' : '#5ee0b0'
+    this.relaxText = (s.relaxSec / 60) + ' 分钟'
+    this.goalText = s.stepGoal + ' 步'
+
+    const d = store.day()
+    const items = []
+    const row = (k, v, okColor) => items.push({ k, v: v || '—', c: v ? (okColor || '#ffffff') : '#6d8589' })
+    row('心率', d.hrLast ? (d.hrLast + ' bpm') : '', store.heartLevel(d.hrLast).color)
+    row('今日心率范围', (d.hrMin || d.hrMax) ? ((d.hrMin || '--') + ' – ' + (d.hrMax || '--')) : '')
+    row('静息心率', d.resting ? d.resting + ' bpm' : '')
+    row('步数', d.steps ? d.steps + ' 步' : '')
+    row('卡路里', d.kcal ? d.kcal + ' 千卡' : '')
+    row('血氧', d.spo2 ? d.spo2 + '%' : '', store.spo2Level(d.spo2).color)
+    row('压力', d.stress ? d.stress + '（' + store.stressLevel(d.stress).label + '）' : '', store.stressLevel(d.stress).color)
+    row('昨夜睡眠', d.sleep && d.sleep.dur ? Math.floor(d.sleep.dur / 3600) + 'h' + f2(Math.round((d.sleep.dur % 3600) / 60)) + 'm' : '')
+    this.diag = { items }
+    this.diagMsg = store.healthErr ? ('未读到原因：' + store.healthErr) : '数据由手机端读取后经蓝牙同步，不含演示假数据。'
+    this.msgColor = store.healthErr ? '#ffb36b' : '#7e969a'
+    if (store.healthBusy) {
+      this.stateText = '读取中…'; this.stateColor = '#ffc65c'; this.stateBg = '#2a2416'
+      this.readText = '正在读取…'; this.readBg = '#27494a'; this.readFg = '#b9d3d0'
+    } else if (store.healthErr) {
+      this.stateText = '未读到'; this.stateColor = '#ff8a80'; this.stateBg = '#3a1f1d'
+      this.readText = '刷新同步状态'; this.readBg = '#5ee0b0'; this.readFg = '#06231c'
+    } else {
+      this.stateText = '手机同步'; this.stateColor = '#5ee0b0'; this.stateBg = '#12312e'
+      this.readText = '刷新同步状态'; this.readBg = '#5ee0b0'; this.readFg = '#06231c'
+    }
+  },
+  hhmm(ts) { const d = new Date(ts); return f2(d.getHours()) + ':' + f2(d.getMinutes()) },
+
+  toggleVibe() { store.setSetting('vibe', store.db.settings.vibe === false); this.render() },
+  cycleRelax() {
+    const i = RELAX.indexOf(store.db.settings.relaxSec)
+    store.setSetting('relaxSec', RELAX[(i + 1) % RELAX.length])
+    this.render()
+  },
+  cycleGoal() {
+    const cur = store.db.settings.stepGoal
+    let next = GOALS[0]
+    for (let i = 0; i < GOALS.length; i++) { if (GOALS[i] > cur) { next = GOALS[i]; break } }
+    store.setSetting('stepGoal', next)
+    this.render()
+  },
+  recheck() {
+    store._send({ t: 'vitality/hello', v: 1, device: 'watch', pending: store.dirty ? 1 : 0 })
+    store.syncMsg = store.connected ? '已请求手机推送最新数据' : '手机端未连接'
+    store.emit()
+    this.render()
+  },
+  onSync() { store.syncNow(); this.render() },
+  goBack() { router.back() }
+}
+</script>
+
+<style>
+.page { width: 432px; height: 514px; background-color: #0a1113; flex-direction: column; align-items: center; overflow: hidden; }
+.hdr { width: 326px; height: 52px; margin-top: 4px; flex-direction: row; align-items: center; justify-content: space-between; }
+.hbtn { width: 92px; height: 48px; line-height: 48px; text-align: center; color: #dfeeeb; font-size: 20px; background-color: #17262a; border-radius: 24px; }
+.hbtn-ghost { background-color: #0a1113; }
+.title { color: #ffffff; font-size: 25px; height: 40px; line-height: 40px; font-weight: bold; }
+.scroll { width: 432px; height: 456px; }
+.inner { width: 432px; height: 1400px; flex-direction: column; align-items: center; padding-bottom: 26px; }
+.card { width: 392px; margin-top: 10px; border-radius: 24px; background-color: #131d20; padding: 14px 18px; flex-direction: column; }
+.c-diag { height: 640px; }
+.c-sync { height: 246px; }
+.c-pref { height: 232px; }
+.c-about { height: 208px; }
+.crow { flex-direction: row; align-items: center; justify-content: space-between; height: 38px; width: 356px; }
+.clabel { color: #9db2b5; font-size: 19px; height: 32px; line-height: 32px; font-weight: bold; }
+.status { font-size: 15px; height: 32px; line-height: 32px; padding-left: 12px; padding-right: 12px; border-radius: 16px; }
+.dot { width: 14px; height: 14px; border-radius: 7px; }
+.line { color: #ffffff; font-size: 18px; height: 52px; line-height: 26px; margin-top: 4px; width: 356px; }
+.sub { color: #7e969a; font-size: 15px; line-height: 22px; height: 44px; margin-top: 4px; width: 356px; }
+.subS { color: #7e969a; font-size: 15px; line-height: 24px; height: 24px; margin-top: 4px; width: 356px; }
+.msgL { font-size: 16px; height: 58px; line-height: 26px; margin-top: 6px; width: 356px; }
+.readbtn { width: 356px; height: 70px; line-height: 70px; text-align: center; border-radius: 35px; font-size: 24px; font-weight: bold; margin-top: 8px; }
+.about-lines { width: 356px; height: 98px; flex-direction: column; margin-top: 6px; }
+.aline { width: 356px; height: 24px; line-height: 24px; color: #7e969a; font-size: 15px; }
+.row { width: 356px; height: 54px; flex-direction: row; align-items: center; justify-content: space-between; border-bottom-width: 1px; border-bottom-color: #1d2d31; }
+.rk { color: #dfeeeb; font-size: 19px; height: 34px; line-height: 34px; }
+.rv { color: #5ee0b0; font-size: 19px; height: 34px; line-height: 34px; margin-right: 4px; }
+.btn { height: 66px; line-height: 66px; text-align: center; border-radius: 33px; font-size: 24px; margin-top: 8px; width: 356px; }
+.main { background-color: #5ee0b0; color: #06231c; font-weight: bold; }
+</style>

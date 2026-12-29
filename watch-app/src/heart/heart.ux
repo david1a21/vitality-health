@@ -1,0 +1,196 @@
+<template>
+  <div class="page">
+    <div class="hdr">
+      <text class="hbtn" onclick="goBack">‹ 返回</text>
+      <text class="title">心率</text>
+      <text class="hbtn hbtn-ghost"></text>
+    </div>
+    <scroll class="scroll" scroll-y="true">
+      <div class="inner">
+        <div class="bigcard">
+          <text class="blabel">{{rtTitle}}</text>
+          <div class="brow">
+            <text class="bnum" style="color: {{valColor}}">{{showVal}}</text>
+            <text class="bunit">bpm</text>
+            <text class="lvpill" style="color: {{lvColor}}; background-color: {{lvBg}}">{{lvLabel}}</text>
+          </div>
+          <text class="bsub">{{bigSub}}</text>
+          <text class="rtbtn" onclick="onMeasure">{{rtBtn}}</text>
+          <text class="rterr" if="{{rtErr}}">{{rtErr}}</text>
+        </div>
+
+        <div class="card">
+          <text class="clabel">今日心率对比</text>
+          <div class="tri">
+            <div class="tcol">
+              <text class="tv" style="color: #6cc8ff">{{hrMin}}</text>
+              <text class="tk">最低</text>
+            </div>
+            <div class="tcol">
+              <text class="tv" style="color: #5ee0b0">{{resting}}</text>
+              <text class="tk">静息</text>
+            </div>
+            <div class="tcol">
+              <text class="tv" style="color: #ff7a72">{{hrMax}}</text>
+              <text class="tk">最高</text>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <text class="clabel">今日心率走势（每小时平均）</text>
+          <div class="chart" if="{{hasBars}}">
+            <div class="bars">
+              <div class="bar" for="{{b in bars}}" style="height: {{b.h}}px; background-color: {{b.c}}"></div>
+            </div>
+            <div class="xrow">
+              <text class="xk">0</text>
+              <text class="xk">6</text>
+              <text class="xk">12</text>
+              <text class="xk">18</text>
+              <text class="xk">24</text>
+            </div>
+          </div>
+          <text class="empty" if="{{!hasBars}}">还没有今天的心率采样，点上面「开始实测」测一次吧</text>
+        </div>
+
+        <div class="card">
+          <text class="clabel">最近一次采样</text>
+          <div class="srow" for="{{s in recent}}">
+            <text class="stime">{{s.time}}</text>
+            <text class="sval">{{s.val}} bpm</text>
+          </div>
+          <text class="empty" if="{{recent.length === 0}}">暂无采样记录</text>
+        </div>
+
+        <text class="note">测量时让手表贴合手腕、手臂平放。结果仅供日常参考，不能替代医生诊断。</text>
+      </div>
+    </scroll>
+  </div>
+</template>
+
+<script>
+import router from '@system.router'
+
+function f2(n) { return n < 10 ? '0' + n : '' + n }
+
+let store = null
+
+export default {
+  private: {
+    rtTitle: '当前心率', showVal: '--', valColor: '#ffffff', lvLabel: '暂无', lvColor: '#8fa5a8', lvBg: '#1b2a2d', bigSub: '点下方按钮测一次实时心率',
+    rtBtn: '开始实测 30 秒', rtErr: '', hrMin: '--', resting: '--', hrMax: '--', bars: [], hasBars: false, recent: []
+  },
+  onInit() {
+    store = this.$app.$def.data.store
+    this._sub = () => this.render()
+    store.subscribe(this._sub)
+    store.load(() => { this.render() })
+  },
+  onShow() {
+    if (store.ready) { this.render(); setTimeout(() => { store.refreshHealthThrottled(30000); this.render() }, 300) }
+  },
+  onDestroy() { store.unsubscribe(this._sub); store.stopRealtime(true) },
+
+  render() {
+    if (!store.ready) return
+    const day = store.day()
+    const rt = store.rtOn
+    this.rtErr = store.rtErr || ''
+    if (rt) {
+      this.rtTitle = '实时测量中 · 还剩 ' + store.rtLeft + ' 秒'
+      this.showVal = store.rtVal ? '' + store.rtVal : '· · ·'
+      this.rtBtn = '测量中…（点此停止）'
+      this.bigSub = '请保持手臂平放、手表贴合手腕'
+    } else {
+      this.rtTitle = '当前心率'
+      this.showVal = day.hrLast ? '' + day.hrLast : '--'
+      this.rtBtn = '开始实测 30 秒'
+      this.bigSub = day.hrLast ? '最近一次记录于 ' + this.hhmm(store.db.hr.length ? store.db.hr[store.db.hr.length - 1].t : 0) : '点下方按钮测一次实时心率'
+    }
+    const v = rt ? (store.rtVal || day.hrLast) : day.hrLast
+    const lv = store.heartLevel(v)
+    this.lvLabel = lv.label
+    this.lvColor = lv.color
+    this.lvBg = '#1b2a2d'
+    this.valColor = v ? lv.color : '#ffffff'
+    this.hrMin = day.hrMin ? '' + day.hrMin : '--'
+    this.resting = day.resting ? '' + day.resting : '--'
+    this.hrMax = day.hrMax ? '' + day.hrMax : '--'
+
+    // 今日心率每小时平均
+    const hrs = new Array(24).fill(0)
+    const cnt = new Array(24).fill(0)
+    const list = store.db.hrDay === day.day ? store.db.hr : []
+    list.forEach(p => { const h = new Date(p.t).getHours(); hrs[h] += p.v; cnt[h]++ })
+    const bars = []
+    let has = false
+    for (let h = 0; h < 24; h++) {
+      if (cnt[h] > 0) {
+        has = true
+        const avg = Math.round(hrs[h] / cnt[h])
+        const hh = Math.round(6 + Math.min(1, Math.max(0, (avg - 50) / 70)) * 52)
+        const c = avg > 100 ? '#ff7a72' : avg < 50 ? '#6cc8ff' : '#5ee0b0'
+        bars.push({ h: hh, c })
+      } else {
+        bars.push({ h: 4, c: '#22343a' })
+      }
+    }
+    this.bars = bars
+    this.hasBars = has
+    // 最近 5 条
+    const rec = []
+    for (let i = list.length - 1; i >= 0 && rec.length < 5; i--) {
+      rec.push({ time: this.hhmm(list[i].t), val: '' + list[i].v })
+    }
+    this.recent = rec
+  },
+  hhmm(ts) {
+    if (!ts) return '--:--'
+    const d = new Date(ts)
+    return f2(d.getHours()) + ':' + f2(d.getMinutes())
+  },
+  onMeasure() {
+    if (store.rtOn) { store.stopRealtime(); this.render(); return }
+    store.rtErr = ''
+    store.startRealtime()
+    this.render()
+  },
+  goBack() { router.back() }
+}
+</script>
+
+<style>
+.page { width: 432px; height: 514px; background-color: #0a1113; flex-direction: column; align-items: center; overflow: hidden; }
+.hdr { width: 326px; height: 52px; margin-top: 4px; flex-direction: row; align-items: center; justify-content: space-between; }
+.hbtn { width: 92px; height: 48px; line-height: 48px; text-align: center; color: #dfeeeb; font-size: 20px; background-color: #17262a; border-radius: 24px; }
+.hbtn-ghost { background-color: #0a1113; }
+.title { color: #ffffff; font-size: 23px; height: 34px; line-height: 34px; font-weight: bold; }
+.scroll { width: 432px; height: 456px; }
+.inner { width: 432px; height: 960px; flex-direction: column; align-items: center; padding-bottom: 22px; }
+.bigcard { width: 392px; height: 272px; margin-top: 4px; border-radius: 26px; background-color: #132125; padding: 12px 18px; flex-direction: column; align-items: center; }
+.blabel { color: #8fa5a8; font-size: 17px; height: 24px; line-height: 24px; }
+.brow { height: 82px; flex-direction: row; align-items: center; margin-top: 0px; }
+.bnum { font-size: 54px; height: 78px; line-height: 78px; font-weight: bold; }
+.bunit { color: #8fa5a8; font-size: 18px; height: 28px; line-height: 28px; margin-left: 6px; }
+.lvpill { font-size: 16px; height: 30px; line-height: 30px; margin-left: 10px; padding-left: 12px; padding-right: 12px; border-radius: 15px; }
+.bsub { color: #7e969a; font-size: 15px; height: 24px; line-height: 24px; margin-top: 2px; }
+.rtbtn { width: 344px; height: 64px; line-height: 64px; text-align: center; border-radius: 32px; background-color: #ff7a72; color: #2a0d0b; font-size: 22px; font-weight: bold; margin-top: 8px; }
+.rterr { color: #ffc65c; font-size: 14px; height: 22px; line-height: 22px; margin-top: 4px; }
+.card { width: 392px; margin-top: 8px; border-radius: 22px; background-color: #131d20; padding: 12px 18px; flex-direction: column; }
+.clabel { color: #9db2b5; font-size: 17px; height: 26px; line-height: 26px; }
+.tri { width: 356px; height: 84px; flex-direction: row; justify-content: space-around; align-items: center; margin-top: 2px; }
+.tcol { width: 110px; height: 84px; flex-direction: column; align-items: center; justify-content: center; }
+.tv { font-size: 36px; height: 46px; line-height: 46px; font-weight: bold; }
+.tk { color: #7e969a; font-size: 15px; height: 22px; line-height: 22px; margin-top: 2px; }
+.chart { width: 356px; height: 96px; margin-top: 4px; flex-direction: column; }
+.bars { width: 356px; height: 62px; flex-direction: row; align-items: flex-end; justify-content: space-between; }
+.bar { width: 11px; border-radius: 4px; }
+.xrow { width: 356px; height: 24px; flex-direction: row; justify-content: space-between; margin-top: 2px; }
+.xk { color: #5f777b; font-size: 14px; height: 24px; line-height: 24px; }
+.empty { color: #6d8589; font-size: 15px; height: 30px; line-height: 30px; margin-top: 6px; }
+.srow { height: 38px; flex-direction: row; align-items: center; justify-content: space-between; border-bottom-width: 1px; border-bottom-color: #1d2d31; }
+.stime { color: #9db2b5; font-size: 17px; height: 26px; line-height: 26px; }
+.sval { color: #ffffff; font-size: 18px; height: 26px; line-height: 26px; }
+.note { width: 376px; color: #5f777b; font-size: 14px; height: 44px; line-height: 21px; margin-top: 8px; text-align: center; }
+</style>

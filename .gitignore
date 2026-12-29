@@ -1,0 +1,28 @@
+# dependencies
+node_modules/
+
+# build output
+phone-app/ios/App/Pods/
+phone-app/ios/App/build/
+phone-app/ios/App/App/public/cordova.js
+phone-app/ios/App/App/public/cordova_plugins.js
+phone-app/android/.gradle/
+phone-app/android/build/
+phone-app/android/app/build/
+phone-app/android/local.properties
+phone-app/android/keystore.properties
+phone-app/android/*.keystore
+phone-app/android/*.jks
+watch-app/build/
+watch-app/dist/
+watch-app/sign/
+watch-app/node_modules/
+
+# system & tooling
+.DS_Store
+.idea/
+*.log
+.wrangler/
+
+phone-app/android/capacitor-cordova-android-plugins/build/
+phone-app/android/app/libs/
