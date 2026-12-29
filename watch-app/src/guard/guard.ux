@@ -1,29 +1,29 @@
 <template>
-  <div class="page">
+  <div class="page {{uiCls}}" style="height: {{uiH}}px">
     <div class="glow"></div>
-    <div class="hdr">
+    <div class="hdr" style="width: {{wHdr}}; margin-top: {{hdrTop}}">
       <text class="hbtn" onclick="goBack">‹ 返回</text>
       <text class="title">元气护航</text>
       <text class="hbtn hbtn-ghost"></text>
     </div>
 
-    <scroll class="scroll" scroll-y="true">
-      <div class="inner">
+    <scroll class="scroll" scroll-y="true" style="height: {{uiScroll}}px">
+      <div class="inner" style="height: {{innerH}}; padding-bottom: {{padBot}}">
 
-        <div class="hero">
-          <div class="eh-top">
+        <div class="hero" style="width: {{wCard}}">
+          <div class="eh-top" style="width: {{wRow}}">
             <text class="eh-brand">元气护航</text>
             <text class="eh-cur" style="color: {{rhCurColor}}">现在 {{rhCurTxt}}</text>
           </div>
-          <div class="eh-main">
-            <div class="eh-left">
+          <div class="eh-main" style="width: {{wRow}}">
+            <div class="eh-left" style="width: {{wEhL}}">
               <text class="eh-label">能量余额 / 100</text>
               <div class="eh-numrow">
                 <text class="eh-num" style="color: {{balColor}}">{{balText}}</text>
                 <text class="eh-grade" style="color: {{balColor}}">{{balGrade}}</text>
               </div>
             </div>
-            <div class="eh-right">
+            <div class="eh-right" style="width: {{wEhR}}">
               <text class="eh-row">睡眠债 {{debtText}} 小时</text>
               <text class="eh-row2">预警 {{warnCount}} 条 · 专注 {{focusToday}} 分</text>
               <text class="eh-row2">建议入睡 {{bedTxt}}</text>
@@ -33,38 +33,38 @@
         </div>
 
         <!-- ① 能量银行 -->
-        <div class="card c-bank">
-          <div class="crow">
+        <div class="card c-bank" style="width: {{wCard}}">
+          <div class="crow" style="width: {{wRow}}">
             <text class="clabel">① 能量银行</text>
             <text class="cavg" style="color: {{netColor}}">{{netLine}}</text>
           </div>
-          <div class="bankrow">
+          <div class="bankrow" style="width: {{wRow}}">
             <text class="banknum" style="color: {{balColor}}">{{balText}}</text>
             <text class="bankunit">/ 100</text>
             <text class="banktag" style="color: {{balColor}}; background-color: {{balBg}}">{{balGrade}}</text>
           </div>
-          <div class="ebars">
+          <div class="ebars" style="width: {{wRow}}">
             <div class="ebar" for="{{b in ebars}}">
               <text class="ebval" style="color: {{b.vc}}">{{b.v}}</text>
               <div class="ebar-fill" style="height: {{b.h}}px; background-color: {{b.c}}"></div>
               <text class="ebx">{{b.x}}</text>
             </div>
           </div>
-          <text class="clines">{{bankLine1}}</text>
+          <text class="clines" style="width: {{wRow}}">{{bankLine1}}</text>
         </div>
 
         <!-- ② 睡眠债账本 -->
-        <div class="card c-debt">
-          <div class="crow">
+        <div class="card c-debt" style="width: {{wCard}}">
+          <div class="crow" style="width: {{wRow}}">
             <text class="clabel">② 睡眠债账本</text>
             <text class="cavg">目标 {{debtGoal}} 小时</text>
           </div>
-          <div class="debtrow">
+          <div class="debtrow" style="width: {{wRow}}">
             <text class="debtnum" style="color: {{debtColor}}">{{debtText}}</text>
             <text class="debtunit">小时 · 近 7 天</text>
             <text class="debttag" style="color: {{debtColor}}; background-color: {{debtBg}}">{{debtLabel}}</text>
           </div>
-          <div class="dboxes">
+          <div class="dboxes" style="width: {{wRow}}">
             <div class="dbox">
               <text class="dbs">建议入睡</text>
               <text class="dbv">{{bedTxt}}</text>
@@ -78,19 +78,19 @@
               <text class="dbv">{{extraTxt}}</text>
             </div>
           </div>
-          <text class="clines">多睡最多抵一半，每天最多抵 30 分钟</text>
+          <text class="clines" style="width: {{wRow}}">多睡最多抵一半，每天最多抵 30 分钟</text>
         </div>
 
         <!-- ③ 今日精力地图 -->
-        <div class="card c-rh">
-          <div class="crow">
+        <div class="card c-rh" style="width: {{wCard}}">
+          <div class="crow" style="width: {{wRow}}">
             <text class="clabel">③ 今日精力地图</text>
             <text class="cavg">静息 {{restTxt}} bpm</text>
           </div>
-          <div class="rhrow">
+          <div class="rhrow" style="width: {{wRow}}">
             <div class="rhcell" for="{{c in rhCells}}" style="background-color: {{c}}"></div>
           </div>
-          <div class="rhaxis">
+          <div class="rhaxis" style="width: {{wRow}}">
             <text class="rha">0点</text>
             <text class="rha">6</text>
             <text class="rha">12</text>
@@ -103,8 +103,8 @@
         </div>
 
         <!-- ④ 身体预警雷达 -->
-        <div class="card c-radar">
-          <div class="crow">
+        <div class="card c-radar" style="width: {{wCard}}">
+          <div class="crow" style="width: {{wRow}}">
             <text class="clabel">④ 身体预警雷达</text>
             <text class="cavg" style="color: {{warnColor}}">{{warnHead}}</text>
           </div>
@@ -113,23 +113,23 @@
             <text class="oksub">{{warnSub}}</text>
           </div>
           <text class="wline" for="{{w in warnItems}}" style="color: {{w.c}}">· {{w.t}}</text>
-          <text class="radar-note">只做提醒，不是诊断；指标正常时也会明确告诉你</text>
+          <text class="radar-note" style="width: {{wRow}}">只做提醒，不是诊断；指标正常时也会明确告诉你</text>
         </div>
 
         <!-- ⑤ 学习专注 -->
         <div class="card c-focus" onclick="goFocus">
-          <div class="crow">
+          <div class="crow" style="width: {{wRow}}">
             <text class="clabel">⑤ 学习专注</text>
             <text class="cavg">专注 + 心率联动</text>
           </div>
-          <div class="fstat">
+          <div class="fstat" style="width: {{wRow}}">
             <text class="fbig">今日 {{focusToday}} 分</text>
             <text class="fsmall">本周 {{focusWeek}} 分 · {{focusCnt}} 次</text>
           </div>
-          <text class="fbtn" onclick="goFocus">开始专注计时 ›</text>
+          <text class="fbtn" onclick="goFocus" style="width: {{wRow}}">开始专注计时 ›</text>
         </div>
 
-        <text class="note">以上 5 项是手表端原创，手表自带健康应用没有。</text>
+        <text class="note" style="width: {{wNote}}">以上 5 项是手表端原创，手表自带健康应用没有。</text>
         <text class="note note2">数据只保存在手表，仅供日常参考，不能替代医生诊断。</text>
       </div>
     </scroll>
@@ -146,6 +146,8 @@ let store = null
 
 export default {
   private: {
+    wHdr: '326px', hdrTop: '4px', wCard: '392px', wRow: '356px', wNote: '376px', wEhL: '172px', wEhR: '180px', wRhcell: '12px', wEbar: '46px', innerH: '1480px', padBot: '16px',
+    uiCls: 'sh-rect', uiH: 514, uiScroll: 458,
     balText: '--', balGrade: '等待', balColor: '#5ee0b0', balBg: '#17352f',
     netLine: '', netColor: '#8fa5a8', bankLine1: '', ebars: [],
     debtText: '--', debtLabel: '暂无数据', debtColor: '#8fa5a8', debtBg: '#1a2a2e', debtGoal: 7.5,
@@ -156,6 +158,7 @@ export default {
   },
   onInit() {
     store = this.$app.$def.data.store
+    store.probeUi(() => { this.applyUi(); setTimeout(() => { this.applyUi() }, 0) })
     this._sub = () => this.render()
     store.subscribe(this._sub)
     store.load(() => {
@@ -245,7 +248,26 @@ export default {
 
   goBack() { router.back() },
   goFocus() { router.push({ uri: '/focus' }) }
-}
+,
+  applyUi() {
+    const u = store.ui
+    if (!u) return
+    const c = u.shape === 'circle'
+    this.uiCls = u.cls
+    this.uiH = u.dh
+    this.uiScroll = Math.max(180, u.dh - 56 - (c ? 58 : 0))
+    this.wHdr = c ? '300px' : '326px'
+    this.hdrTop = c ? '62px' : '4px'
+    this.wCard = c ? '340px' : '392px'
+    this.wRow = c ? '100%' : '356px'
+    this.wNote = c ? '340px' : '376px'
+    this.wEhL = c ? '144px' : '172px'
+    this.wEhR = c ? '150px' : '180px'
+    this.wRhcell = c ? '10px' : '12px'
+    this.wEbar = c ? '38px' : '46px'
+    this.innerH = c ? '1680px' : '1480px'
+    this.padBot = c ? '120px' : '16px'
+  }}
 </script>
 
 <style>

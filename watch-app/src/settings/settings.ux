@@ -1,14 +1,14 @@
 <template>
-  <div class="page">
-    <div class="hdr">
+  <div class="page {{uiCls}}" style="height: {{uiH}}px">
+    <div class="hdr" style="width: {{wHdr}}; margin-top: {{hdrTop}}">
       <text class="hbtn" onclick="goBack">‹ 返回</text>
       <text class="title">设置</text>
       <text class="hbtn hbtn-ghost"></text>
     </div>
-    <scroll class="scroll" scroll-y="true">
-      <div class="inner">
-        <div class="card c-diag">
-          <div class="crow">
+    <scroll class="scroll" scroll-y="true" style="height: {{uiScroll}}px">
+      <div class="inner" style="height: {{innerH}}; padding-bottom: {{padBot}}">
+        <div class="card c-diag" style="width: {{wCard}}">
+          <div class="crow" style="width: {{wRow}}">
             <text class="clabel">健康数据自检</text>
             <text class="status" style="color: {{stateColor}}; background-color: {{stateBg}}">{{stateText}}</text>
           </div>
@@ -17,20 +17,20 @@
             <text class="rv" style="color: {{it.c}}">{{it.v}}</text>
           </div>
           <text class="msgL" style="color: {{msgColor}}">{{diagMsg}}</text>
-          <text class="readbtn" style="background-color: {{readBg}}; color: {{readFg}}" onclick="recheck">{{readText}}</text>
+          <text class="readbtn" style="width: {{wRow}}; background-color: {{readBg}}; color: {{readFg}}" onclick="recheck">{{readText}}</text>
         </div>
 
-        <div class="card c-sync">
-          <div class="crow">
+        <div class="card c-sync" style="width: {{wCard}}">
+          <div class="crow" style="width: {{wRow}}">
             <text class="clabel">手机同步</text>
             <text class="dot" style="background-color: {{connColor}}"></text>
           </div>
-          <text class="line">{{connText}}</text>
-          <text class="sub">{{syncDetail}}</text>
-          <text class="btn main" onclick="onSync">立即同步到手机</text>
+          <text class="line" style="width: {{wRow}}">{{connText}}</text>
+          <text class="sub" style="width: {{wRow}}">{{syncDetail}}</text>
+          <text class="btn main" onclick="onSync" style="width: {{wRow}}">立即同步到手机</text>
         </div>
 
-        <div class="card c-pref">
+        <div class="card c-pref" style="width: {{wCard}}">
           <text class="clabel">偏好</text>
           <div class="row" onclick="toggleVibe">
             <text class="rk">震动提示</text>
@@ -46,14 +46,14 @@
           </div>
         </div>
 
-        <div class="card c-about">
+        <div class="card c-about" style="width: {{wCard}}">
           <text class="clabel">关于</text>
-          <text class="subS">元气 · Redmi Watch 5 手表端 v1.3.2</text>
-          <div class="about-lines">
-            <text class="aline">健康数据由手机端读取「小米运动健康」后同步到手表</text>
-            <text class="aline">（心率、血氧、压力、睡眠、步数、卡路里）</text>
-            <text class="aline">分析结果仅供日常参考，不能替代医生诊断。</text>
-            <text class="aline">数据只保存在手表和你的手机里，不上传云端。</text>
+          <text class="subS" style="width: {{wRow}}">元气 · Redmi Watch 5 手表端 v1.3.2</text>
+          <div class="about-lines" style="width: {{wRow}}">
+            <text class="aline" style="width: {{wRow}}">健康数据由手机端读取「小米运动健康」后同步到手表</text>
+            <text class="aline" style="width: {{wRow}}">（心率、血氧、压力、睡眠、步数、卡路里）</text>
+            <text class="aline" style="width: {{wRow}}">分析结果仅供日常参考，不能替代医生诊断。</text>
+            <text class="aline" style="width: {{wRow}}">数据只保存在手表和你的手机里，不上传云端。</text>
           </div>
         </div>
       </div>
@@ -72,11 +72,14 @@ let store = null
 
 export default {
   private: {
+    wHdr: '326px', hdrTop: '4px', wCard: '392px', wRow: '356px', innerH: '1400px', padBot: '26px',
+    uiCls: 'sh-rect', uiH: 514, uiScroll: 458,
     connColor: '#55686b', connText: '', syncDetail: '', vibeText: '开', vibeColor: '#5ee0b0', relaxText: '2 分钟', goalText: '8000 步',
     diag: { items: [] }, diagMsg: '', msgColor: '#7e969a', stateText: '读取中', stateColor: '#ffc65c', stateBg: '#2a2416', readText: '刷新同步状态', readBg: '#5ee0b0', readFg: '#06231c'
   },
   onInit() {
     store = this.$app.$def.data.store
+    store.probeUi(() => { this.applyUi(); setTimeout(() => { this.applyUi() }, 0) })
     this._sub = () => this.render()
     store.subscribe(this._sub)
     store.load(() => this.render())
@@ -148,7 +151,21 @@ export default {
   },
   onSync() { store.syncNow(); this.render() },
   goBack() { router.back() }
-}
+,
+  applyUi() {
+    const u = store.ui
+    if (!u) return
+    const c = u.shape === 'circle'
+    this.uiCls = u.cls
+    this.uiH = u.dh
+    this.uiScroll = Math.max(180, u.dh - 56 - (c ? 58 : 0))
+    this.wHdr = c ? '300px' : '326px'
+    this.hdrTop = c ? '62px' : '4px'
+    this.wCard = c ? '340px' : '392px'
+    this.wRow = c ? '100%' : '356px'
+    this.innerH = c ? '1600px' : '1400px'
+    this.padBot = c ? '120px' : '26px'
+  }}
 </script>
 
 <style>

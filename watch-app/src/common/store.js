@@ -8,6 +8,7 @@
 import storage from '@system.storage'
 import vibrator from '@system.vibrator'
 import interconnect from '@system.interconnect'
+import device from '@system.device'
 // 1.3.2 起不再从快应用直接调用 @service.health：Redmi Watch 5 上并发读取会拖慢/拖死健康服务，容易卡死或重启
 // 数据统一由手机端从「小米运动健康」云端读取后经 interconnect 推送
 const health = null
@@ -28,7 +29,7 @@ function todayKey() { return dkey(new Date()) }
 function dayOffset(n) { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() + n); return d }
 function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 6) }
 function clamp(v, a, b) { return Math.min(b, Math.max(a, v)) }
-function num(v) { return (typeof v === 'number' && isFinite(v)) ? v : 0 }
+function num(v) { if (typeof v === 'number') return isFinite(v) ? v : 0; if (typeof v === 'string' && v !== '') { const n = Number(v); return isFinite(n) ? n : 0 } return 0 }
 
 function blankDay(day) {
   return { day, hrLast: 0, hrMin: 0, hrMax: 0, resting: 0, steps: 0, kcal: 0, spo2: 0, spo2Min: 0, stress: 0, stressMax: 0, sleep: null, relax: 0, updated: 0 }
@@ -338,9 +339,55 @@ const store = {
   _flushTimer: null,
   _cloudTimer: null,
   _failCount: 0,
+  // 设备屏幕信息（多机型适配：手表 / 圆屏 / 方屏 / 胶囊手环）
+  ui: { w: 432, h: 514, shape: 'rect', type: 'watch', dpr: 2, model: '', isBand: false, dh: 514, dw: 432, scale: 1, cls: 'sh-rect', bandCls: 'band-rect' },
+  _uiProbing: false,
+  _uiReady: false,
+  _uiCbs: [],
+
+  /* 探测屏幕形状与尺寸：把物理像素换算成 designWidth=432 的设计坐标高度 */
+  probeUi(cb) {
+    if (store._uiReady) { if (cb) cb(store.ui); return }
+    if (cb) store._uiCbs.push(cb)
+    if (store._uiProbing) return
+    store._uiProbing = true
+    const finish = () => {
+      store._uiProbing = false
+      store._uiReady = true
+      const list = store._uiCbs || []
+      store._uiCbs = []
+      list.forEach(f => { try { f(store.ui) } catch (e) {} })
+      store.emit()
+    }
+    try {
+      device.getInfo({
+        success: (ret) => {
+          ret = ret || {}
+          const px = (v) => { const n = parseFloat(v); return isFinite(n) && n > 0 ? Math.round(n) : 0 }
+          const w = px(ret.screenWidth) || 432
+          const h = px(ret.screenHeight) || 514
+          let shape = ret.screenShape || 'rect'
+          if (shape === 'rect' && ret.screenShape && /circle|round/i.test('' + ret.screenShape)) shape = 'circle'
+          if (shape === 'rect' && w === h) shape = 'circle'
+          const type = ret.deviceType || 'watch'
+          const isBand = type === 'band' || shape === 'pill-shaped' || (w <= 280 && h >= 400)
+          const dh = Math.max(360, Math.round(432 * h / w))
+          store.ui = {
+            w: w, h: h, shape: shape, type: type, model: ret.model || '', dpr: num(ret.screenDensity) || 2,
+            isBand: isBand, dh: dh, dw: 432, scale: w / 432,
+            cls: shape === 'circle' ? 'sh-circle' : shape === 'pill-shaped' ? 'sh-pill' : 'sh-rect',
+            bandCls: shape === 'pill-shaped' ? 'band-pill' : 'band-rect'
+          }
+          finish()
+        },
+        fail: () => { finish() }
+      })
+    } catch (e) { finish() }
+  },
 
   /* ---------- 生命周期 ---------- */
   load(cb) {
+    store.probeUi()
     if (store.ready) { if (cb) cb(); return }
     if (store._loading) { if (cb) store._loading.push(cb); return }
     store._loading = []

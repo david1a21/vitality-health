@@ -2,8 +2,8 @@
   "package": "com.zhu.vitality",
   "name": "元气",
   "icon": "/common/icon.png",
-  "versionName": "1.3.2",
-  "versionCode": 8,
+  "versionName": "1.4.0",
+  "versionCode": 9,
   "minAPILevel": 1,
   "features": [
     {
@@ -17,6 +17,9 @@
     },
     {
       "name": "system.interconnect"
+    },
+    {
+      "name": "system.device"
     }
   ],
   "config": {
@@ -67,6 +70,10 @@
       "focus": {
         "component": "focus",
         "path": "/focus"
+      },
+      "band": {
+        "component": "band",
+        "path": "/band"
       }
     }
   }

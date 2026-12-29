@@ -1,14 +1,14 @@
 <template>
-  <div class="page">
-    <div class="hdr">
+  <div class="page {{uiCls}}" style="height: {{uiH}}px">
+    <div class="hdr" style="width: {{wHdr}}; margin-top: {{hdrTop}}">
       <text class="hbtn" onclick="goBack">‹ 返回</text>
       <text class="title">睡眠</text>
       <text class="hbtn hbtn-ghost"></text>
     </div>
-    <scroll class="scroll" scroll-y="true">
-      <div class="inner">
-        <div class="bigcard">
-          <div class="brow">
+    <scroll class="scroll" scroll-y="true" style="height: {{uiScroll}}px">
+      <div class="inner" style="height: {{innerH}}; padding-bottom: {{padBot}}">
+        <div class="bigcard" style="width: {{wCard}}">
+          <div class="brow" style="width: {{wRow}}">
             <div class="bleft">
               <text class="blabel">昨夜睡眠</text>
               <text class="bnum">{{durText}}</text>
@@ -21,7 +21,7 @@
           </div>
         </div>
 
-        <div class="card">
+        <div class="card" style="width: {{wCard}}">
           <text class="clabel">睡眠分期</text>
           <div class="stack" if="{{hasStages}}">
             <div class="seg" style="width: {{seg.deep}}px; background-color: #7c6cf0"></div>
@@ -30,25 +30,25 @@
             <div class="seg" style="width: {{seg.awake}}px; background-color: #ffc65c"></div>
           </div>
           <div class="lg" if="{{hasStages}}">
-            <div class="lgrow">
-              <div class="lgc">
+            <div class="lgrow" style="width: {{wRow}}">
+              <div class="lgc" style="width: {{wLgc}}">
                 <div class="dot" style="background-color: #7c6cf0"></div>
                 <text class="lgk">深睡</text>
                 <text class="lgv">{{deepText}}</text>
               </div>
-              <div class="lgc">
+              <div class="lgc" style="width: {{wLgc}}">
                 <div class="dot" style="background-color: #4f8fe0"></div>
                 <text class="lgk">浅睡</text>
                 <text class="lgv">{{lightText}}</text>
               </div>
             </div>
-            <div class="lgrow">
-              <div class="lgc">
+            <div class="lgrow" style="width: {{wRow}}">
+              <div class="lgc" style="width: {{wLgc}}">
                 <div class="dot" style="background-color: #5ee0b0"></div>
                 <text class="lgk">眼动</text>
                 <text class="lgv">{{remText}}</text>
               </div>
-              <div class="lgc">
+              <div class="lgc" style="width: {{wLgc}}">
                 <div class="dot" style="background-color: #ffc65c"></div>
                 <text class="lgk">清醒</text>
                 <text class="lgv">{{awakeText}}</text>
@@ -61,12 +61,12 @@
           </div>
         </div>
 
-        <div class="card chartcard">
-          <div class="crow">
+        <div class="card chartcard" style="width: {{wCard}}">
+          <div class="crow" style="width: {{wRow}}">
             <text class="clabel">近 7 天睡眠时长</text>
             <text class="cavg">{{avgText}}</text>
           </div>
-          <div class="chart">
+          <div class="chart" style="width: {{wRow}}">
             <div class="bcol" for="{{b in bars}}">
               <text class="bval">{{b.v}}</text>
               <div class="bar" style="height: {{b.h}}px; background-color: {{b.c}}"></div>
@@ -75,7 +75,7 @@
           </div>
         </div>
 
-        <div class="card advice">
+        <div class="card advice" style="width: {{wCard}}">
           <text class="clabel">睡眠建议</text>
           <text class="atext">{{advice}}</text>
         </div>
@@ -100,12 +100,15 @@ let store = null
 
 export default {
   private: {
+    wHdr: '326px', hdrTop: '4px', wCard: '392px', wRow: '356px', wLgc: '172px', wBcol: '44px', innerH: '700px', padBot: '22px',
+    uiCls: 'sh-rect', uiH: 514, uiScroll: 458,
     durText: '--', rangeText: '昨晚还没有睡眠记录', scoreText: '--', scoreColor: '#55686b',
     hasStages: false, seg: { deep: 0, light: 0, rem: 0, awake: 0 },
     deepText: '', lightText: '', remText: '', awakeText: '', avgText: '', bars: [], advice: ''
   },
   onInit() {
     store = this.$app.$def.data.store
+    store.probeUi(() => { this.applyUi(); setTimeout(() => { this.applyUi() }, 0) })
     this._sub = () => this.render()
     store.subscribe(this._sub)
     store.load(() => this.render())
@@ -174,7 +177,23 @@ export default {
     this.avgText = cnt > 0 ? ('平均 ' + hm(Math.round(sum / cnt))) : ''
   },
   goBack() { router.back() }
-}
+,
+  applyUi() {
+    const u = store.ui
+    if (!u) return
+    const c = u.shape === 'circle'
+    this.uiCls = u.cls
+    this.uiH = u.dh
+    this.uiScroll = Math.max(180, u.dh - 56 - (c ? 58 : 0))
+    this.wHdr = c ? '300px' : '326px'
+    this.hdrTop = c ? '62px' : '4px'
+    this.wCard = c ? '340px' : '392px'
+    this.wRow = c ? '100%' : '356px'
+    this.wLgc = c ? '146px' : '172px'
+    this.wBcol = c ? '36px' : '44px'
+    this.innerH = c ? '900px' : '700px'
+    this.padBot = c ? '120px' : '22px'
+  }}
 </script>
 
 <style>

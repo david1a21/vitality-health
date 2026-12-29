@@ -1,18 +1,18 @@
 <template>
-  <div class="page">
-    <div class="hdr">
+  <div class="page {{uiCls}}" style="height: {{uiH}}px">
+    <div class="hdr" style="width: {{wHdr}}; margin-top: {{hdrTop}}">
       <text class="hbtn" onclick="goBack">‹ 返回</text>
       <text class="title">近 7 天趋势</text>
       <text class="hbtn hbtn-ghost"></text>
     </div>
-    <scroll class="scroll" scroll-y="true">
-      <div class="inner">
-        <div class="card">
-          <div class="crow">
+    <scroll class="scroll" scroll-y="true" style="height: {{uiScroll}}px">
+      <div class="inner" style="height: {{innerH}}; padding-bottom: {{padBot}}">
+        <div class="card" style="width: {{wCard}}">
+          <div class="crow" style="width: {{wRow}}">
             <text class="clabel">元气分</text>
             <text class="cavg">{{scoreAvgText}}</text>
           </div>
-          <div class="chart">
+          <div class="chart" style="width: {{wRow}}">
             <div class="bcol" for="{{b in scoreBars}}">
               <text class="bval">{{b.v}}</text>
               <div class="bar" style="height: {{b.h}}px; background-color: {{b.c}}"></div>
@@ -21,12 +21,12 @@
           </div>
         </div>
 
-        <div class="card">
-          <div class="crow">
+        <div class="card" style="width: {{wCard}}">
+          <div class="crow" style="width: {{wRow}}">
             <text class="clabel">睡眠时长（小时）</text>
             <text class="cavg">{{sleepAvgText}}</text>
           </div>
-          <div class="chart">
+          <div class="chart" style="width: {{wRow}}">
             <div class="bcol" for="{{b in sleepBars}}">
               <text class="bval">{{b.v}}</text>
               <div class="bar" style="height: {{b.h}}px; background-color: {{b.c}}"></div>
@@ -35,12 +35,12 @@
           </div>
         </div>
 
-        <div class="card">
-          <div class="crow">
+        <div class="card" style="width: {{wCard}}">
+          <div class="crow" style="width: {{wRow}}">
             <text class="clabel">步数（千步）</text>
             <text class="cavg">{{stepAvgText}}</text>
           </div>
-          <div class="chart">
+          <div class="chart" style="width: {{wRow}}">
             <div class="bcol" for="{{b in stepBars}}">
               <text class="bval">{{b.v}}</text>
               <div class="bar" style="height: {{b.h}}px; background-color: {{b.c}}"></div>
@@ -49,11 +49,11 @@
           </div>
         </div>
 
-        <div class="card summary">
+        <div class="card summary" style="width: {{wCard}}">
           <text class="clabel">本周小结</text>
           <text class="sline" for="{{s in summary}}">· {{s}}</text>
         </div>
-        <text class="note">只统计已同步到本机的手表记录；趋势按自然日汇总。</text>
+        <text class="note" style="width: {{wNote}}">只统计已同步到本机的手表记录；趋势按自然日汇总。</text>
       </div>
     </scroll>
   </div>
@@ -68,10 +68,13 @@ let store = null
 
 export default {
   private: {
+    wHdr: '326px', hdrTop: '4px', wCard: '392px', wRow: '356px', wBcol: '44px', wNote: '376px', innerH: '930px', padBot: '22px',
+    uiCls: 'sh-rect', uiH: 514, uiScroll: 458,
     scoreBars: [], sleepBars: [], stepBars: [], scoreAvgText: '', sleepAvgText: '', stepAvgText: '', summary: []
   },
   onInit() {
     store = this.$app.$def.data.store
+    store.probeUi(() => { this.applyUi(); setTimeout(() => { this.applyUi() }, 0) })
     this._sub = () => this.render()
     store.subscribe(this._sub)
     store.load(() => this.render())
@@ -123,7 +126,23 @@ export default {
     this.summary = summary
   },
   goBack() { router.back() }
-}
+,
+  applyUi() {
+    const u = store.ui
+    if (!u) return
+    const c = u.shape === 'circle'
+    this.uiCls = u.cls
+    this.uiH = u.dh
+    this.uiScroll = Math.max(180, u.dh - 56 - (c ? 58 : 0))
+    this.wHdr = c ? '300px' : '326px'
+    this.hdrTop = c ? '62px' : '4px'
+    this.wCard = c ? '340px' : '392px'
+    this.wRow = c ? '100%' : '356px'
+    this.wBcol = c ? '36px' : '44px'
+    this.wNote = c ? '340px' : '376px'
+    this.innerH = c ? '1120px' : '930px'
+    this.padBot = c ? '120px' : '22px'
+  }}
 </script>
 
 <style>

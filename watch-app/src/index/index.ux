@@ -1,9 +1,9 @@
 <template>
-  <div class="page">
+  <div class="page {{uiCls}}" style="height: {{uiH}}px">
     <div class="glow"></div>
-    <scroll class="scroll" scroll-y="true">
-      <div class="inner">
-        <div class="hdr">
+    <scroll class="scroll" scroll-y="true" style="height: {{uiScroll}}px">
+      <div class="inner" style="height: {{innerH}}; padding-bottom: {{padBot}}">
+        <div class="hdr" style="width: {{wHdr}}; margin-top: {{hdrTop}}">
           <text class="brand">元气</text>
           <text class="date">{{dateLine}}</text>
           <div class="hdr-r">
@@ -12,8 +12,8 @@
           </div>
         </div>
 
-        <div class="hero" onclick="goTrend">
-          <div class="hero-l">
+        <div class="hero" onclick="goTrend" style="width: {{wCard}}">
+          <div class="hero-l" style="width: {{wHeroL}}">
             <text class="hero-label">今日元气分</text>
             <div class="hero-numrow">
               <text class="hero-num" style="color: {{scoreColor}}">{{scoreText}}</text>
@@ -21,17 +21,17 @@
             </div>
             <text class="hero-grade">{{gradeText}}</text>
           </div>
-          <div class="hero-r">
+          <div class="hero-r" style="width: {{wHeroR}}">
             <div class="hrow">
               <text class="hk">心率</text>
               <text class="hv">{{hrText}}</text>
             </div>
-            <div class="hdiv"></div>
+            <div class="hdiv" style="width: {{wHeroR}}"></div>
             <div class="hrow">
               <text class="hk">昨夜睡眠</text>
               <text class="hv">{{sleepText}}</text>
             </div>
-            <div class="hdiv"></div>
+            <div class="hdiv" style="width: {{wHeroR}}"></div>
             <div class="hrow">
               <text class="hk">今日步数</text>
               <text class="hv">{{stepsText}}</text>
@@ -39,16 +39,16 @@
           </div>
         </div>
 
-        <div class="escban" onclick="goGuard">
-          <div class="eb-l">
+        <div class="escban" onclick="goGuard" style="width: {{wCard}}">
+          <div class="eb-l" style="width: {{wEbl}}">
             <text class="eb-t">元气护航</text>
             <text class="eb-s">{{guardLine}}</text>
           </div>
           <text class="eb-go">进入 ›</text>
         </div>
 
-        <div class="grid">
-          <div class="card" onclick="goHeart">
+        <div class="grid" style="width: {{wCard}}">
+          <div class="card" onclick="goHeart" style="width: {{wGridCard}}">
             <div class="clabel-row">
               <div class="dot" style="background-color: #ff7a72"></div>
               <text class="clabel">心率</text>
@@ -60,7 +60,7 @@
             </div>
             <text class="csub">{{hrSub}}</text>
           </div>
-          <div class="card" onclick="goSleep">
+          <div class="card" onclick="goSleep" style="width: {{wGridCard}}">
             <div class="clabel-row">
               <div class="dot" style="background-color: #b3a2ff"></div>
               <text class="clabel">睡眠</text>
@@ -73,8 +73,8 @@
           </div>
         </div>
 
-        <div class="grid">
-          <div class="card" onclick="goVitals">
+        <div class="grid" style="width: {{wCard}}">
+          <div class="card" onclick="goVitals" style="width: {{wGridCard}}">
             <div class="clabel-row">
               <div class="dot" style="background-color: #6cc8ff"></div>
               <text class="clabel">血氧</text>
@@ -86,7 +86,7 @@
             </div>
             <text class="csub">{{spo2Sub}}</text>
           </div>
-          <div class="card" onclick="goVitals">
+          <div class="card" onclick="goVitals" style="width: {{wGridCard}}">
             <div class="clabel-row">
               <div class="dot" style="background-color: #ffc65c"></div>
               <text class="clabel">压力</text>
@@ -100,26 +100,26 @@
           </div>
         </div>
 
-        <div class="act" onclick="goVitals">
+        <div class="act" onclick="goVitals" style="width: {{wCard}}">
           <div class="act-top">
             <text class="alabel">步数 · {{kcalText}} 千卡</text>
             <text class="aval">{{stepsNum}}</text>
           </div>
-          <div class="bar">
+          <div class="bar" style="width: {{wBar}}">
             <div class="bar-fill" style="width: {{stepW}}px"></div>
           </div>
           <text class="asub">目标 {{stepGoal}} 步 · 已完成 {{stepPct}}%</text>
         </div>
 
-        <div class="qrow">
-          <text class="qbtn" onclick="goHeart">测心率</text>
-          <text class="qbtn" onclick="goRelax">深呼吸</text>
+        <div class="qrow" style="width: {{wCard}}">
+          <text class="qbtn" onclick="goHeart" style="width: {{wGridCard}}">测心率</text>
+          <text class="qbtn" onclick="goRelax" style="width: {{wGridCard}}">深呼吸</text>
         </div>
-        <div class="qrow">
-          <text class="qbtn qmain" onclick="goGuard">护航</text>
-          <text class="qbtn" onclick="goTrend">趋势</text>
+        <div class="qrow" style="width: {{wCard}}">
+          <text class="qbtn qmain" onclick="goGuard" style="width: {{wGridCard}}">护航</text>
+          <text class="qbtn" onclick="goTrend" style="width: {{wGridCard}}">趋势</text>
         </div>
-        <text class="sync" onclick="onSyncTap">{{syncLine}}</text>
+        <text class="sync" onclick="onSyncTap" style="width: {{wCard}}">{{syncLine}}</text>
       </div>
     </scroll>
   </div>
@@ -142,10 +142,13 @@ let store = null
 
 export default {
   private: {
+    wHdr: '392px', hdrTop: '8px', wCard: '392px', wGridCard: '190px', wHeroL: '150px', wHeroR: '186px', wEbl: '258px', wBar: '356px', innerH: '1060px', padBot: '30px',
+    uiCls: 'sh-rect', uiH: 514, uiScroll: 458,
     dateLine: '', scoreText: '--', scoreColor: '#5ee0b0', gradeText: '等待数据', hrText: '--', hrColor: '#ffffff', hrSub: '', sleepText: '--', sleepSub: '', spo2Text: '--', spo2Color: '#ffffff', spo2Sub: '', stressText: '--', stressColor: '#ffffff', stressLabel: '', stressSub: '', stepsText: '--', stepsNum: '--', kcalText: '0', stepW: 0, stepPct: 0, stepGoal: 8000, tipText: '', chipText: '', guardLine: '', syncLine: ''
   },
   onInit() {
     store = this.$app.$def.data.store
+    store.probeUi((u) => { if (u.isBand) { router.replace({ uri: '/band' }); return } this.applyUi(); setTimeout(() => { this.applyUi() }, 0) })
     this._sub = () => this.render()
     store.subscribe(this._sub)
     store.load(() => {
@@ -162,7 +165,7 @@ export default {
   render() {
     if (!store.ready) return
     const now = new Date()
-    this.dateLine = (now.getMonth() + 1) + '月' + now.getDate() + '日 ' + WEEK[now.getDay()]
+    this.dateLine = (now.getMonth() + 1) + '月' + now.getDate() + '日'
     const day = store.day()
     const goal = store.db.settings.stepGoal
     const sc = store.dayScore(day, goal)
@@ -202,7 +205,7 @@ export default {
     this.kcalText = '' + (day.kcal || 0)
     const pct = Math.round(Math.min(1, day.steps / goal) * 100)
     this.stepPct = pct
-    this.stepW = Math.round(360 * Math.min(1, day.steps / goal))
+    this.stepW = Math.round((store.ui && store.ui.shape === 'circle' ? 300 : 360) * Math.min(1, day.steps / goal))
     // 护航摘要：能量余额 · 睡眠债 · 现在状态
     const eb = store.energyBank(), sd = store.sleepDebt(), rh = store.rhythmToday()
     this.guardLine = '能量 ' + (eb.bal == null ? '--' : eb.bal) + ' · 睡眠债 ' + (sd.valid ? sd.debtH.toFixed(1) + 'h' : '--') + ' · 现在 ' + rh.curTxt
@@ -226,12 +229,30 @@ export default {
   goTrend() { router.push({ uri: '/trend' }) },
   goGuard() { router.push({ uri: '/guard' }) },
   onSyncTap() { store.syncNow(); this.render() }
-}
+,
+  applyUi() {
+    const u = store.ui
+    if (!u) return
+    const c = u.shape === 'circle'
+    this.uiCls = u.cls
+    this.uiH = u.dh
+    this.uiScroll = u.dh
+    this.wHdr = c ? '300px' : '392px'
+    this.hdrTop = c ? '62px' : '8px'
+    this.wCard = c ? '340px' : '392px'
+    this.wGridCard = c ? '164px' : '190px'
+    this.wHeroL = c ? '122px' : '150px'
+    this.wHeroR = c ? '162px' : '186px'
+    this.wEbl = c ? '206px' : '258px'
+    this.wBar = c ? '100%' : '356px'
+    this.innerH = c ? '1210px' : '1060px'
+    this.padBot = c ? '120px' : '30px'
+  }}
 </script>
 
 <style>
 .page { width: 432px; height: 514px; background-color: #0a1113; flex-direction: column; align-items: center; overflow: hidden; }
-.glow { position: absolute; left: 220px; top: -120px; width: 320px; height: 320px; border-radius: 160px; background-color: #10292a; opacity: 0.5; }
+.glow { display: none; position: absolute; left: 220px; top: -120px; width: 320px; height: 320px; border-radius: 160px; background-color: #10292a; opacity: 0.5; }
 .scroll { width: 432px; height: 514px; }
 .inner { width: 432px; height: 1060px; flex-direction: column; align-items: center; padding-bottom: 30px; }
 .hdr { width: 392px; height: 62px; margin-top: 8px; flex-direction: row; align-items: center; justify-content: space-between; }

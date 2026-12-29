@@ -1,50 +1,54 @@
 <template>
-  <div class="page">
-    <div class="hdr">
+  <div class="page {{uiCls}}" style="height: {{uiH}}px">
+    <div class="hdr" style="width: {{wHdr}}; margin-top: {{hdrTop}}">
       <text class="hbtn" onclick="goBack">‹ 返回</text>
       <text class="title">呼吸放松</text>
       <text class="hbtn hbtn-ghost"></text>
     </div>
+    <scroll class="scroll" scroll-y="true" style="height: {{uiScroll}}px">
+    <div class="inner" style="height: {{innerH}}px">
 
     <div class="body" if="{{mode === 'setup'}}">
-      <text class="desc">跟着圆圈呼吸：吸气 4 秒 · 屏息 2 秒</text>
-      <text class="desc desc2">呼气 6 秒，心率会慢慢降下来。</text>
-      <div class="opts">
-        <text class="opt" style="color: {{d1c}}; background-color: {{d1b}}" onclick="pick1">1 分钟</text>
-        <text class="opt" style="color: {{d2c}}; background-color: {{d2b}}" onclick="pick2">2 分钟</text>
-        <text class="opt" style="color: {{d3c}}; background-color: {{d3b}}" onclick="pick3">3 分钟</text>
+      <text class="desc" style="width: {{wDesc}}">跟着圆圈呼吸：吸气 4 秒 · 屏息 2 秒</text>
+      <text class="desc desc2" style="width: {{wDesc}}">呼气 6 秒，心率会慢慢降下来。</text>
+      <div class="opts" style="width: {{wOpts}}">
+        <text class="opt" style="width: {{wOpt}}; color: {{d1c}}; background-color: {{d1b}}" onclick="pick1">1 分钟</text>
+        <text class="opt" style="width: {{wOpt}}; color: {{d2c}}; background-color: {{d2b}}" onclick="pick2">2 分钟</text>
+        <text class="opt" style="width: {{wOpt}}; color: {{d3c}}; background-color: {{d3b}}" onclick="pick3">3 分钟</text>
       </div>
-      <div class="stage">
+      <div class="stage" style="width: {{wStage}}">
         <div class="circle" style="width: 130px; height: 130px; border-radius: 65px; border-color: #2f6f60; background-color: #12302b"></div>
-        <text class="phase" style="color: #5ee0b0">准备好了吗</text>
+        <text class="phase" style="width: {{wStage}}; color: #5ee0b0">准备好了吗</text>
       </div>
-      <text class="hint">坐直或平躺，鼻子吸气、嘴巴慢慢呼气</text>
-      <text class="startbtn" onclick="start">开始练习</text>
+      <text class="hint" style="width: {{wDesc}}">坐直或平躺，鼻子吸气、嘴巴慢慢呼气</text>
+      <text class="startbtn" onclick="start" style="width: {{wStart}}">开始练习</text>
     </div>
 
     <div class="body" if="{{mode === 'run'}}">
       <text class="runtxt">{{runLine}}</text>
-      <div class="stage">
+      <div class="stage" style="width: {{wStage}}">
         <div class="circle" style="width: {{size}}px; height: {{size}}px; border-radius: {{rad}}px; border-color: {{bc}}; background-color: {{bg}}"></div>
-        <text class="phase" style="color: {{pc}}">{{phaseText}}</text>
+        <text class="phase" style="width: {{wStage}}; color: {{pc}}">{{phaseText}}</text>
       </div>
-      <text class="hint">{{subLine}}</text>
-      <text class="stopbtn" onclick="stop">提前结束</text>
+      <text class="hint" style="width: {{wDesc}}">{{subLine}}</text>
+      <text class="stopbtn" onclick="stop" style="width: {{wStop}}">提前结束</text>
     </div>
 
     <div class="body" if="{{mode === 'done'}}">
       <text class="done-cap">练 习 完 成</text>
-      <div class="stage">
+      <div class="stage" style="width: {{wStage}}">
         <div class="circle" style="width: 130px; height: 130px; border-radius: 65px; border-color: #5ee0b0; background-color: #12302b"></div>
-        <text class="phase" style="color: #5ee0b0">{{doneBig}}</text>
+        <text class="phase" style="width: {{wStage}}; color: #5ee0b0">{{doneBig}}</text>
       </div>
-      <text class="doneline">{{doneLine}}</text>
-      <text class="hint">{{advice}}</text>
-      <div class="btnrow">
-        <text class="ghostbtn" onclick="goBack">返回</text>
-        <text class="startbtn half" onclick="again">再来一次</text>
+      <text class="doneline" style="width: {{wDesc}}">{{doneLine}}</text>
+      <text class="hint" style="width: {{wDesc}}">{{advice}}</text>
+      <div class="btnrow" style="width: {{wOpts}}">
+        <text class="ghostbtn" onclick="goBack" style="width: {{wGhost}}">返回</text>
+        <text class="startbtn half" onclick="again" style="width: {{wGhost}}">再来一次</text>
       </div>
     </div>
+    </div>
+    </scroll>
   </div>
 </template>
 
@@ -59,12 +63,16 @@ let store = null
 
 export default {
   private: {
+    wHdr: '326px', hdrTop: '4px', wDesc: '384px', wOpts: '384px', wOpt: '120px', wStage: '392px', wStart: '340px', wStop: '280px', wGhost: '186px', innerH: '480px',
+    uiCls: 'sh-rect', uiH: 514, uiScroll: 458,
     mode: 'setup', total: 120, d1c: '#dfeeeb', d1b: '#17262a', d2c: '#06231c', d2b: '#5ee0b0', d3c: '#dfeeeb', d3b: '#17262a',
     size: 130, rad: 65, bc: '#2f6f60', bg: '#12302b', pc: '#5ee0b0', phaseText: '', runLine: '', subLine: '',
     doneBig: '', doneLine: '', advice: ''
   },
   onInit() {
     store = this.$app.$def.data.store
+    store.probeUi(() => { this.applyUi(); setTimeout(() => { this.applyUi() }, 0) })
+    this._sub = () => this.applyUi(); store.subscribe(this._sub)
     this._timer = null
     store.load(() => { this.total = (store.db && store.db.settings.relaxSec) || 120; this.syncOpts() })
   },
@@ -152,7 +160,25 @@ export default {
     if (this.mode === 'run') { this.stop(); return }
     router.back()
   }
-}
+,
+  applyUi() {
+    const u = store.ui
+    if (!u) return
+    const c = u.shape === 'circle'
+    this.uiCls = u.cls
+    this.uiH = u.dh
+    this.uiScroll = Math.max(180, u.dh - 56 - (c ? 58 : 0))
+    this.wHdr = c ? '300px' : '326px'
+    this.hdrTop = c ? '62px' : '4px'
+    this.wDesc = c ? '300px' : '384px'
+    this.wOpts = c ? '300px' : '384px'
+    this.wOpt = c ? '94px' : '120px'
+    this.wStage = c ? '320px' : '392px'
+    this.wStart = c ? '290px' : '340px'
+    this.wStop = c ? '260px' : '280px'
+    this.wGhost = c ? '144px' : '186px'
+    this.innerH = c ? '520px' : '480px'
+  }}
 </script>
 
 <style>
@@ -162,6 +188,8 @@ export default {
 .hbtn-ghost { background-color: #0a1113; }
 .title { color: #ffffff; font-size: 23px; height: 34px; line-height: 34px; font-weight: bold; }
 
+.scroll { width: 432px; }
+.inner { width: 432px; flex-direction: column; align-items: center; }
 .body { width: 432px; flex-direction: column; align-items: center; }
 .desc { width: 384px; height: 26px; color: #b8cdcf; font-size: 17px; line-height: 26px; text-align: center; margin-top: 2px; }
 .desc2 { margin-top: 0px; }

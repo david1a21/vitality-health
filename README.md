@@ -7,7 +7,7 @@
 **把睡眠、心率、步数、血氧、压力与专注，收进一块每日元气分。**
 
 一款自用的个人健康 App：单文件网页前端 + Capacitor 原生壳，跑在 iPhone 与 Android 上；<br>
-另有一个 Redmi Watch 5（小米 Vela 快应用）手表端「元气」，可独立使用，也可与手机联动。
+另有一个小米手表 / 手环端「元气」（小米 Vela 快应用，支持圆屏、矩形与胶囊手环），可独立使用，也可与手机联动。
 
 <br>
 
@@ -64,7 +64,7 @@
 | **记录** | 睡眠分期、心率、血氧、压力、步数、热量、运动记录；饮水、心情、学习专注、呼吸放松；支持手动补录与数据导入导出 |
 | **计划 / AI** | 健康档案驱动的 AI 健康教练（多种深度分析模式、可追问）、AI 周报 / 月报、报告工坊（多套海报模板与分享长图） |
 | **我的** | 健康档案、坚果云 WebDAV 同步（含同步诊断）、导入「专注一下 Ultra」的专注时长、主题（晨露 / 深色 / 跟随系统）、应用更新与关于 |
-| **手表端「元气」** | Redmi Watch 5 独立页面：今日、心率、睡眠、血氧压力、趋势、护航、学习专注计时（番茄钟）、呼吸放松、设置；手机在旁时可通过 `interconnect` 联动 |
+| **手表端「元气」** | 小米 Vela 手表 / 手环端：今日、心率、睡眠、血氧压力、趋势、护航、学习专注计时（番茄钟）、呼吸放松、设置；手环另有精简概览页；手机在旁时可通过 `interconnect` 联动 |
 
 ## 手表端
 
@@ -76,7 +76,18 @@
 </tr>
 </table>
 
-手表端是一个 Xiaomi Vela 快应用（源码在 `watch-app/src`），只在 432×514 的 Redmi Watch 5 上验证过。手表的元气分权重与手机端一致；学习专注计时结束后会把时长与心率一并记录，供手机端导入分析。
+手表端是一个 Xiaomi Vela 快应用（源码在 `watch-app/src`），从 1.4.0 起支持多种屏幕形态：
+
+| 屏幕形态 | 代表机型 | 支持情况 |
+|---|---|---|
+| 432×514 矩形 | Redmi Watch 5 | 已实机验证 |
+| 466×466 圆屏 | Xiaomi Watch S1 Pro / S3 / S4 / S5 | 圆屏布局已适配，并在 466×466 圆屏模拟器上渲染验证 |
+| 480×480 圆屏 | Xiaomi Watch 系列 480×480 圆屏机型 | 同一套圆屏逻辑自动适配，未逐一实机验证 |
+| 390×450 矩形 | Redmi Watch 4 | 按矩形布局自动适配，未实机验证 |
+| 336×480 矩形 | 小米手环 8 Pro / 9 Pro | 自动识别为手环，进入精简概览页，未实机验证 |
+| 192×490 / 212×520 胶囊屏 | 小米手环 9 / 手环 10 | 自动识别为胶囊手环，进入精简概览页，未实机验证 |
+
+启动时会通过 `@system.device` 的 `device.getInfo` 读取屏幕宽高与形状（兼容带单位字符串），再把页面设计宽度统一到 432 基准并按圆屏 / 矩形 / 胶囊手环分别收窄卡片、留出安全区；手环只保留今日元气概览与同步入口。手表的元气分权重与手机端一致；学习专注计时结束后会把时长与心率一并记录，供手机端导入分析。
 
 ## 项目结构
 
@@ -95,8 +106,10 @@
 │       ├── HealthBridgePlugin.java / MiFitPlugin.java / MiLoginActivity.java
 │       ├── HotUpdatePlugin.java
 │       └── MainActivity.java
-├── watch-app/                 Redmi Watch 5 手表端（Vela 快应用）
+├── watch-app/                 小米手表 / 手环端（Vela 快应用）
 │   ├── src/*.ux               今日 / 心率 / 睡眠 / 血氧压力 / 趋势 / 护航 / 专注 / 放松 / 设置
+│   ├── src/band/band.ux       手环精简概览页
+│   └── src/common/store.js    屏幕形态探测（圆屏 / 矩形 / 胶囊手环）与跨页状态
 │   └── src/common/store.js    本地存储与跨页状态
 ├── tools/hot-worker.js        热更新清单的 UA 版本门禁（Cloudflare Pages Worker）
 └── docs/                      图标与界面截图
@@ -164,7 +177,7 @@ aiot build        # 开发构建
 aiot release      # 产出 .rpk（需自备 Vela 签名，签名材料不入库）
 ```
 
-`.rpk` 通过小米运动健康 / 手表安装器侧载到 Redmi Watch 5。
+`.rpk` 通过小米运动健康 / 手表安装器侧载到手表或手环（设备需支持安装第三方 Vela 快应用）。
 
 ## 下载
 
@@ -172,7 +185,7 @@ aiot release      # 产出 .rpk（需自备 Vela 签名，签名材料不入库�
 |---|---|---|
 | iOS | 未签名 IPA（需自行签名安装） | [vitality-health-ios Releases](https://github.com/david1a21/vitality-health-ios/releases) |
 | Android | APK | 本仓库 [Releases](https://github.com/david1a21/vitality-health/releases) |
-| Redmi Watch 5 | `.rpk` | 本仓库 [Releases](https://github.com/david1a21/vitality-health/releases) |
+| 小米手表 / 手环 | `.rpk`（1.4.0 起多机型） | 本仓库 [Releases](https://github.com/david1a21/vitality-health/releases) |
 
 ## 免责声明
 

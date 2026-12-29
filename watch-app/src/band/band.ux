@@ -1,0 +1,196 @@
+<template>
+  <div class="page {{uiCls}}" style="height: {{uiH}}px">
+    <scroll class="bscroll" scroll-y="true" style="height: {{uiH}}px">
+      <div class="bwrap" style="padding-top: {{topPad}}px; padding-bottom: {{botPad}}px">
+        <div class="bhdr">
+          <text class="brand">元气</text>
+          <text class="date">{{dateLine}}</text>
+        </div>
+
+        <div class="hero">
+          <text class="hlabel">今日元气分</text>
+          <div class="hrow2">
+            <text class="hnum" style="color: {{scoreColor}}">{{scoreText}}</text>
+            <text class="hgrade" style="color: {{scoreColor}}">{{gradeText}}</text>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="crow">
+            <text class="ck">心率</text>
+            <text class="cv" style="color: {{hrColor}}">{{hrVal}}</text>
+          </div>
+          <text class="cs">{{hrSub}}</text>
+        </div>
+
+        <div class="card">
+          <div class="crow">
+            <text class="ck">昨夜睡眠</text>
+            <text class="cv">{{sleepText}}</text>
+          </div>
+          <text class="cs">{{sleepSub}}</text>
+        </div>
+
+        <div class="card">
+          <div class="crow">
+            <text class="ck">血氧</text>
+            <text class="cv" style="color: {{spo2Color}}">{{spo2Text}}</text>
+          </div>
+          <text class="cs">{{spo2Sub}}</text>
+        </div>
+
+        <div class="card">
+          <div class="crow">
+            <text class="ck">压力</text>
+            <text class="cv" style="color: {{stressColor}}">{{stressText}}</text>
+          </div>
+          <text class="cs">{{stressSub}}</text>
+        </div>
+
+        <div class="card">
+          <div class="crow">
+            <text class="ck">今日步数</text>
+            <text class="cv">{{stepsText}}</text>
+          </div>
+          <div class="pbar">
+            <div class="pfill" style="width: {{stepW}}px"></div>
+          </div>
+          <text class="cs">目标 {{stepGoal}} 步 · 已完成 {{stepPct}}%</text>
+        </div>
+
+        <div class="card">
+          <text class="ck">元气护航</text>
+          <text class="cs2">{{guardLine}}</text>
+        </div>
+
+        <text class="syncbtn" onclick="onSyncTap">{{syncBtn}}</text>
+        <text class="sync" onclick="onSyncTap">{{syncLine}}</text>
+        <text class="foot">{{deviceLine}}</text>
+      </div>
+    </scroll>
+  </div>
+</template>
+
+<script>
+
+const WEEK = ['周日', '周一', '周二', '周三', '周四', '周五', '周六']
+
+function fmtDur(min) {
+  if (min == null) return '--'
+  const h = Math.floor(min / 60), m = Math.round(min % 60)
+  return h > 0 ? h + 'h' + (m < 10 ? '0' + m : m) + 'm' : m + 'm'
+}
+
+let store = null
+
+export default {
+  private: {
+    uiCls: 'sh-pill', uiH: 1102, topPad: 200, botPad: 230, barBase: 356,
+    dateLine: '', scoreText: '--', scoreColor: '#5ee0b0', gradeText: '等待数据',
+    hrText: '--', hrVal: '--', hrColor: '#ffffff', hrSub: '',
+    sleepText: '--', sleepSub: '', spo2Text: '--', spo2Color: '#ffffff', spo2Sub: '',
+    stressText: '--', stressColor: '#ffffff', stressSub: '', stressLabel: '',
+    stepsText: '--', stepsNum: '--', stepPct: 0, stepGoal: 8000, stepW: 0,
+    guardLine: '', syncLine: '', syncBtn: '立即同步', deviceLine: ''
+  },
+  onInit() {
+    store = this.$app.$def.data.store
+    store.probeUi(() => { this.applyUi(); setTimeout(() => { this.applyUi() }, 0) })
+    this._sub = () => this.render()
+    store.subscribe(this._sub)
+    store.load(() => {
+      this.render()
+      setTimeout(() => { store.refreshHealth(); this.render() }, 400)
+    })
+  },
+  onShow() {
+    if (store.ready) { this.render(); setTimeout(() => { store.refreshHealthThrottled(); this.render() }, 300) }
+  },
+  onDestroy() { store.unsubscribe(this._sub) },
+  onBackPress() { return false },
+
+  applyUi() {
+    const u = store.ui
+    if (!u) return
+    const pill = u.shape === 'pill-shaped'
+    this.uiCls = u.cls
+    this.uiH = u.dh
+    this.topPad = pill ? 200 : 40
+    this.botPad = pill ? 230 : 50
+    this.barBase = 432 - 48 - 36
+    const w = u.w || 432
+    const h = u.h || 480
+    const name = u.model ? ('适配 ' + u.model) : ('适配 ' + w + '×' + h)
+    this.deviceLine = name + ' · 数据由手机端同步'
+  },
+
+  render() {
+    if (!store.ready) return
+    const now = new Date()
+    this.dateLine = (now.getMonth() + 1) + '月' + now.getDate() + '日 ' + WEEK[now.getDay()]
+    const day = store.day()
+    const goal = store.db.settings.stepGoal
+    const sc = store.dayScore(day, goal)
+    this.stepGoal = goal
+    if (sc.score != null) {
+      this.scoreText = '' + sc.score
+      this.gradeText = sc.grade
+      this.scoreColor = sc.score >= 90 ? '#5ee0b0' : sc.score >= 75 ? '#9be36f' : sc.score >= 60 ? '#ffc65c' : '#ff7a72'
+    } else {
+      this.scoreText = '--'
+      this.gradeText = '还没有今日数据'
+      this.scoreColor = '#55686b'
+    }
+    if (day.hrLast) { this.hrText = '' + day.hrLast; this.hrVal = day.hrLast + ' bpm'; this.hrColor = store.heartLevel(day.hrLast).color }
+    else { this.hrText = '--'; this.hrVal = '--'; this.hrColor = '#ffffff' }
+    this.hrSub = (day.hrMin || day.hrMax) ? ('今日 ' + (day.hrMin || '--') + '–' + (day.hrMax || '--') + ' bpm') : '暂无今日心率'
+    const sl = day.sleep
+    this.sleepText = sl ? fmtDur(sl.dur) : '--'
+    this.sleepSub = sl ? (sl.score != null ? ('睡眠分 ' + sl.score + ' · ' + (sl.score >= 85 ? '优质' : sl.score >= 75 ? '良好' : sl.score >= 60 ? '一般' : '待改善')) : '昨夜睡眠') : '暂无昨夜睡眠记录'
+    this.spo2Text = day.spo2 ? '' + day.spo2 + '%' : '--'
+    this.spo2Color = day.spo2 ? store.spo2Level(day.spo2).color : '#ffffff'
+    this.spo2Sub = day.spo2Min ? ('今日最低 ' + day.spo2Min + '% · ' + store.spo2Level(day.spo2Min).label) : '暂无血氧记录'
+    const st = store.stressLevel(day.stress)
+    this.stressText = day.stress ? '' + day.stress : '--'
+    this.stressColor = day.stress ? st.color : '#ffffff'
+    this.stressSub = day.stressMax ? ('今日峰值 ' + day.stressMax + (day.stress ? ' · ' + st.label : '')) : '暂无压力记录'
+    this.stepsText = day.steps ? (day.steps >= 10000 ? (day.steps / 10000).toFixed(1) + '万' : '' + day.steps) : '--'
+    this.stepPct = Math.round(Math.min(1, day.steps / goal) * 100)
+    this.stepW = Math.round(this.barBase * Math.min(1, day.steps / goal))
+    const eb = store.energyBank(), sd = store.sleepDebt(), rh = store.rhythmToday()
+    this.guardLine = '能量 ' + (eb.bal == null ? '--' : eb.bal) + ' · 睡眠债 ' + (sd.valid ? sd.debtH.toFixed(1) + 'h' : '--') + ' · 现在 ' + rh.curTxt
+    if (store.connected) {
+      if (store.sending) { this.syncLine = '同步中 · 手机已连接'; this.syncBtn = '同步中…' }
+      else if (store.dirty) { this.syncLine = '有更新待同步 · 点此立即同步'; this.syncBtn = '立即同步' }
+      else { this.syncLine = '已同步 · 手机已连接'; this.syncBtn = '再同步一次' }
+    } else { this.syncLine = '未连接手机 · 打开手机「元气健康」自动同步'; this.syncBtn = '立即同步' }
+  },
+
+  onSyncTap() { store.syncNow(); this.render() }
+}
+</script>
+
+<style>
+.page { width: 432px; height: 514px; background-color: #0a1113; flex-direction: column; align-items: center; overflow: hidden; }
+.bscroll { width: 432px; height: 514px; }
+.bwrap { width: 432px; flex-direction: column; align-items: center; padding-left: 24px; padding-right: 24px; }
+.bhdr { width: 384px; height: 60px; flex-direction: row; align-items: center; justify-content: space-between; }
+.brand { color: #5ee0b0; font-size: 48px; height: 58px; line-height: 58px; font-weight: bold; }
+.date { color: #82999c; font-size: 30px; height: 40px; line-height: 40px; }
+.hero { width: 384px; height: 210px; margin-top: 18px; border-radius: 40px; background-color: #12312e; flex-direction: column; align-items: center; justify-content: center; }
+.hlabel { color: #9db2b5; font-size: 38px; height: 46px; line-height: 46px; }
+.hrow2 { flex-direction: row; align-items: flex-end; justify-content: center; margin-top: 4px; }
+.hnum { font-size: 116px; height: 124px; line-height: 124px; font-weight: bold; }
+.hgrade { font-size: 36px; height: 54px; line-height: 54px; font-weight: bold; margin-left: 12px; margin-bottom: 14px; }
+.card { width: 384px; border-radius: 34px; background-color: #131d20; padding: 22px 26px; flex-direction: column; margin-top: 18px; }
+.crow { width: 100%; flex-direction: row; align-items: center; justify-content: space-between; }
+.ck { color: #ffffff; font-size: 40px; height: 52px; line-height: 52px; font-weight: bold; }
+.cv { color: #ffffff; font-size: 46px; height: 52px; line-height: 52px; font-weight: bold; }
+.cs { color: #8fa5a8; font-size: 30px; line-height: 40px; margin-top: 6px; }
+.cs2 { color: #a8bdc0; font-size: 30px; line-height: 40px; margin-top: 6px; }
+.pbar { width: 100%; height: 14px; border-radius: 7px; background-color: #1f3034; margin-top: 12px; }
+.pfill { height: 14px; border-radius: 7px; background-color: #5ee0b0; }
+.syncbtn { width: 384px; height: 96px; line-height: 96px; text-align: center; border-radius: 48px; background-color: #5ee0b0; color: #06231c; font-size: 42px; font-weight: bold; margin-top: 26px; }
+.sync { width: 384px; color: #82999c; font-size: 28px; line-height: 38px; text-align: center; margin-top: 14px; }
+.foot { width: 384px; color: #5f777b; font-size: 24px; line-height: 32px; text-align: center; margin-top: 12px; }
+</style>

@@ -1,72 +1,72 @@
 <template>
-  <div class="page">
+  <div class="page {{uiCls}}" style="height: {{uiH}}px">
     <div class="glow"></div>
-    <div class="hdr">
+    <div class="hdr" style="width: {{wHdr}}; margin-top: {{hdrTop}}">
       <text class="hbtn" onclick="goBack">‹ 返回</text>
       <text class="title">学习专注</text>
       <text class="hbtn hbtn-ghost"></text>
     </div>
 
-    <scroll class="scroll" scroll-y="true">
-      <div class="inner">
+    <scroll class="scroll" scroll-y="true" style="height: {{uiScroll}}px">
+      <div class="inner" style="height: {{innerH}}; padding-bottom: {{padBot}}">
 
         <!-- 设置 / 开始 -->
         <div class="card c-setup" if="{{!running}}">
-          <text class="slabel">选择科目</text>
-          <div class="srow">
-            <text class="schip" style="color: {{s0c}}; background-color: {{s0b}}" onclick="pickS0">数学</text>
-            <text class="schip" style="color: {{s1c}}; background-color: {{s1b}}" onclick="pickS1">英语</text>
-            <text class="schip" style="color: {{s2c}}; background-color: {{s2b}}" onclick="pickS2">语文</text>
-            <text class="schip" style="color: {{s3c}}; background-color: {{s3b}}" onclick="pickS3">文综</text>
-            <text class="schip" style="color: {{s4c}}; background-color: {{s4b}}" onclick="pickS4">其他</text>
+          <text class="slabel" style="width: {{wRow}}">选择科目</text>
+          <div class="srow" style="width: {{wRow}}">
+            <text class="schip" style="width: {{wSchip}}; color: {{s0c}}; background-color: {{s0b}}" onclick="pickS0">数学</text>
+            <text class="schip" style="width: {{wSchip}}; color: {{s1c}}; background-color: {{s1b}}" onclick="pickS1">英语</text>
+            <text class="schip" style="width: {{wSchip}}; color: {{s2c}}; background-color: {{s2b}}" onclick="pickS2">语文</text>
+            <text class="schip" style="width: {{wSchip}}; color: {{s3c}}; background-color: {{s3b}}" onclick="pickS3">文综</text>
+            <text class="schip" style="width: {{wSchip}}; color: {{s4c}}; background-color: {{s4b}}" onclick="pickS4">其他</text>
           </div>
-          <text class="slabel slabel2">专注时长</text>
-          <div class="mrow">
-            <text class="mchip" style="color: {{m25c}}; background-color: {{m25b}}" onclick="pickM25">25 分钟</text>
-            <text class="mchip" style="color: {{m45c}}; background-color: {{m45b}}" onclick="pickM45">45 分钟</text>
-            <text class="mchip" style="color: {{m60c}}; background-color: {{m60b}}" onclick="pickM60">60 分钟</text>
+          <text class="slabel slabel2" style="width: {{wRow}}">专注时长</text>
+          <div class="mrow" style="width: {{wRow}}">
+            <text class="mchip" style="width: {{wMchip}}; color: {{m25c}}; background-color: {{m25b}}" onclick="pickM25">25 分钟</text>
+            <text class="mchip" style="width: {{wMchip}}; color: {{m45c}}; background-color: {{m45b}}" onclick="pickM45">45 分钟</text>
+            <text class="mchip" style="width: {{wMchip}}; color: {{m60c}}; background-color: {{m60b}}" onclick="pickM60">60 分钟</text>
           </div>
-          <text class="startbtn" onclick="start">开始专注</text>
+          <text class="startbtn" onclick="start" style="width: {{wRow}}">开始专注</text>
         </div>
 
         <!-- 计时中 -->
         <div class="card c-run" if="{{running}}">
-          <div class="runtop">
+          <div class="runtop" style="width: {{wRow}}">
             <text class="runlabel">正在专注</text>
             <text class="runsubj">{{runTitle}}</text>
           </div>
-          <text class="clock">{{timeText}}</text>
-          <text class="runhint">切到别的页面也会继续计时，结束震动提醒</text>
-          <text class="cancelbtn" onclick="cancel">提前结束</text>
+          <text class="clock" style="width: {{wRow}}">{{timeText}}</text>
+          <text class="runhint" style="width: {{wRow}}">切到别的页面也会继续计时，结束震动提醒</text>
+          <text class="cancelbtn" onclick="cancel" style="width: {{wRow}}">提前结束</text>
         </div>
 
         <!-- 我的专注 -->
-        <div class="card c-stats">
-          <div class="crow">
+        <div class="card c-stats" style="width: {{wCard}}">
+          <div class="crow" style="width: {{wRow}}">
             <text class="clabel">我的专注</text>
             <text class="cavg">本周 {{weekCnt}} 次 · 共 {{total}} 次</text>
           </div>
-          <div class="fboxes">
-            <div class="fbox">
+          <div class="fboxes" style="width: {{wRow}}">
+            <div class="fbox" style="width: {{wFbox}}">
               <text class="fbs">今日专注</text>
               <text class="fbv">{{todayMin}} 分钟</text>
             </div>
-            <div class="fbox">
+            <div class="fbox" style="width: {{wFbox}}">
               <text class="fbs">本周累计</text>
               <text class="fbv">{{weekMin}} 分钟</text>
             </div>
-            <div class="fbox">
+            <div class="fbox" style="width: {{wFbox}}">
               <text class="fbs">专注心率</text>
               <text class="fbv" style="color: {{hrColor}}">{{hrAvgText}}</text>
             </div>
           </div>
-          <text class="hrline">{{hrHint}}</text>
+          <text class="hrline" style="width: {{wRow}}">{{hrHint}}</text>
           <text class="doneline" style="color: {{doneColor}}">{{doneLine}}</text>
         </div>
 
         <!-- 最近专注 -->
-        <div class="card c-logs">
-          <div class="crow">
+        <div class="card c-logs" style="width: {{wCard}}">
+          <div class="crow" style="width: {{wRow}}">
             <text class="clabel">最近专注</text>
             <text class="cavg">只保存在手表</text>
           </div>
@@ -77,7 +77,7 @@
           </div>
         </div>
 
-        <text class="note">专注计时 + 心率联动为手表端原创功能，手表自带应用没有。</text>
+        <text class="note" style="width: {{wNote}}">专注计时 + 心率联动为手表端原创功能，手表自带应用没有。</text>
       </div>
     </scroll>
   </div>
@@ -96,6 +96,8 @@ let store = null
 
 export default {
   private: {
+    wHdr: '326px', hdrTop: '4px', wCard: '392px', wRow: '356px', wNote: '376px', wFbox: '112px', wSchip: '64px', wMchip: '112px', innerH: '790px', padBot: '16px',
+    uiCls: 'sh-rect', uiH: 514, uiScroll: 458,
     running: false, timeText: '25:00', runTitle: '数学 · 25 分钟',
     selSubj: '数学', selMin: 25,
     s0c: '#06231c', s0b: '#5ee0b0', s1c: '#cfe7dd', s1b: '#1a2a2e', s2c: '#cfe7dd', s2b: '#1a2a2e', s3c: '#cfe7dd', s3b: '#1a2a2e', s4c: '#cfe7dd', s4b: '#1a2a2e',
@@ -105,6 +107,7 @@ export default {
   },
   onInit() {
     store = this.$app.$def.data.store
+    store.probeUi(() => { this.applyUi(); setTimeout(() => { this.applyUi() }, 0) })
     this._wasRunning = false
     this._sub = () => this.render()
     store.subscribe(this._sub)
@@ -198,7 +201,25 @@ export default {
   },
 
   goBack() { router.back() }
-}
+,
+  applyUi() {
+    const u = store.ui
+    if (!u) return
+    const c = u.shape === 'circle'
+    this.uiCls = u.cls
+    this.uiH = u.dh
+    this.uiScroll = Math.max(180, u.dh - 56 - (c ? 58 : 0))
+    this.wHdr = c ? '300px' : '326px'
+    this.hdrTop = c ? '62px' : '4px'
+    this.wCard = c ? '340px' : '392px'
+    this.wRow = c ? '100%' : '356px'
+    this.wNote = c ? '340px' : '376px'
+    this.wFbox = c ? '96px' : '112px'
+    this.wSchip = c ? '52px' : '64px'
+    this.wMchip = c ? '92px' : '112px'
+    this.innerH = c ? '980px' : '790px'
+    this.padBot = c ? '120px' : '16px'
+  }}
 </script>
 
 <style>
