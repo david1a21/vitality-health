@@ -2691,6 +2691,128 @@ body{
 .wkd-head{display:flex;align-items:center;gap:11px;padding:15px;margin:12px 0;border-radius:18px;background:linear-gradient(130deg,#fff2e6,#eef9f5)}.wkd-head>span{color:#df7c46}.wkd-head>div{flex:1}.wkd-head b,.wkd-head small{display:block}.wkd-head b{font-size:20px}.wkd-head small{font-size:10px;color:var(--ink3);margin-top:4px}.wkd-head em{font-size:9px;font-style:normal;padding:5px 7px;border-radius:8px;background:rgba(255,255,255,.7)}.wkd-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.wkd-grid div{padding:11px 9px;border-radius:13px;background:var(--card2)}.wkd-grid small,.wkd-grid b{display:block}.wkd-grid small{font-size:9px;color:var(--ink3)}.wkd-grid b{font-size:12px;margin-top:5px;line-height:1.35}.wkd-meta,.wkd-note{margin-top:12px;padding:11px 12px;border-radius:12px;background:var(--card2);font-size:10px;line-height:1.6;color:var(--ink3)}.sync-workout-count{display:flex;align-items:center;justify-content:center;gap:5px;margin-top:8px;font-size:10px;color:var(--ink3)}
 [data-theme="dark"] .today-workout-card,[data-theme="dark"] .an-workout-entry{background:linear-gradient(125deg,#2b211d,#14231f);border-color:rgba(255,170,110,.13)}[data-theme="dark"] .wrc-stats div{background:rgba(255,255,255,.035)}[data-theme="dark"] .wkd-head{background:linear-gradient(130deg,#2b211d,#142822)}[data-theme="dark"] .wkd-head em{background:rgba(255,255,255,.08)}
 @media(max-width:360px){.wk-kpis b{font-size:15px}.wk-kpis div{padding:0 4px}.wk-range span{display:none}.wk-hr-grid{grid-template-columns:1fr}.wk-hr-grid div{padding:10px 12px}.twc-go,.awe-go{display:none}.wkd-grid{grid-template-columns:repeat(2,1fr)}}
+/* ===== 昨日睡眠分析（2.9.7） ===== */
+.sa-hero{position:relative;overflow:hidden;border-radius:26px;padding:18px 18px 16px;margin-top:2px;background:linear-gradient(145deg,#1a2150 0%,#2b2b6b 46%,#283a6b 100%);color:#fff;box-shadow:0 16px 40px rgba(32,32,92,.28)}
+.sa-hero:before{content:'';position:absolute;right:-46px;top:-58px;width:190px;height:190px;border-radius:50%;background:radial-gradient(circle,rgba(135,166,255,.45),transparent 66%)}
+.sa-hero:after{content:'';position:absolute;left:-50px;bottom:-90px;width:200px;height:200px;border-radius:50%;background:radial-gradient(circle,rgba(154,141,255,.28),transparent 66%)}
+.sa-hero>*{position:relative;z-index:1}
+.sa-eyebrow{display:inline-flex;align-items:center;gap:5px;font-size:10px;font-weight:900;letter-spacing:.12em;color:rgba(226,231,255,.78)}
+.sh-head .sa-eyebrow{color:#6a5ce6}
+[data-theme="dark"] .sh-head .sa-eyebrow{color:#b6a8ff}
+.sa-hero-top{display:flex;align-items:center;gap:14px;margin-top:12px}
+.sa-hero-main{flex:1;min-width:0}
+.sa-hero-date{font-size:11px;color:rgba(226,231,255,.7);font-weight:600}
+.sa-hero-dur{display:flex;align-items:baseline;gap:5px;margin-top:3px}
+.sa-hero-dur b{font-size:38px;font-weight:900;line-height:1.05;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.sa-hero-dur small{font-size:13px;color:rgba(226,231,255,.72);font-weight:700}
+.sa-hero-times{display:flex;align-items:center;gap:7px;margin-top:8px;font-size:11.5px;color:rgba(226,231,255,.82);font-weight:600}
+.sa-hero-times b{color:#fff;font-variant-numeric:tabular-nums}
+.sa-hero-times i{width:22px;height:1px;background:rgba(255,255,255,.35);position:relative}
+.sa-hero-times i:after{content:'';position:absolute;right:-1px;top:-2px;width:5px;height:5px;border-radius:50%;background:#c7c5ff}
+.sa-ring{width:92px;height:92px;flex:none;position:relative}
+.sa-ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.sa-ring-in{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05}
+.sa-ring-in b{font-size:28px;font-weight:900;font-variant-numeric:tabular-nums}
+.sa-ring-in small{font-size:9px;color:rgba(226,231,255,.7);font-weight:700;margin-top:2px}
+.sa-hero-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.sa-chip{display:inline-flex;align-items:center;gap:4px;height:25px;padding:0 9px;border-radius:999px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.1);font-size:10px;font-weight:700;color:rgba(239,241,255,.94)}
+.sa-chip.good{background:rgba(52,211,153,.2);color:#8ff0c8}
+.sa-chip.warn{background:rgba(251,191,36,.18);color:#ffd98a}
+.sa-chip.bad{background:rgba(248,113,113,.2);color:#ffb0b0}
+.sa-sec{margin-top:16px}
+.sa-sec-h{display:flex;align-items:center;justify-content:space-between;margin:0 2px 8px}
+.sa-sec-h h4{font-size:13px;font-weight:800;letter-spacing:-.01em}
+.sa-sec-h span{font-size:10px;color:var(--ink3);font-weight:600}
+.sa-score-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.sa-score{padding:12px 12px 11px;border-radius:17px;background:var(--card2);border:1px solid var(--line2)}
+.sa-score-top{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.sa-score-top span{font-size:10.5px;font-weight:700;color:var(--ink2)}
+.sa-score-top b{font-size:13px;font-weight:900;font-variant-numeric:tabular-nums}
+.sa-score-val{font-size:17px;font-weight:900;margin-top:3px;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.sa-score small{display:block;font-size:9.5px;color:var(--ink3);margin-top:2px;line-height:1.4}
+.sa-score-bar{height:5px;border-radius:3px;background:var(--card3);margin-top:8px;overflow:hidden}
+.sa-score-bar i{display:block;height:100%;border-radius:3px}
+.sa-stages{display:flex;height:14px;border-radius:8px;overflow:hidden;gap:2px;margin-top:2px}
+.sa-stages i{display:block;min-width:4px;height:100%;border-radius:4px}
+.sa-stage-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px}
+.sa-stage{padding:9px 6px;border-radius:13px;background:var(--card2);text-align:center}
+.sa-stage b{display:block;font-size:15px;font-weight:900;font-variant-numeric:tabular-nums;line-height:1.15}
+.sa-stage small{display:block;font-size:9px;color:var(--ink3);margin-top:3px;font-weight:700}
+.sa-stage em{display:inline-block;width:6px;height:6px;border-radius:50%;margin-right:3px;vertical-align:1px}
+.sa-timeline{position:relative;margin-top:12px;padding-top:8px}
+.sa-tl-track{display:flex;height:18px;border-radius:9px;overflow:hidden;gap:1.5px;background:var(--card3);padding:2px}
+.sa-tl-track i{display:block;height:100%;border-radius:6px;min-width:3px}
+.sa-tl-times{display:flex;justify-content:space-between;font-size:9.5px;color:var(--ink3);font-weight:600;margin-top:5px;font-variant-numeric:tabular-nums}
+.sa-tl-note{font-size:9.5px;color:var(--ink3);margin-top:3px}
+.sa-week{display:flex;align-items:flex-end;gap:7px;height:106px;padding:8px 4px 0}
+.sa-wbar{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:4px;min-width:0}
+.sa-wbar b{font-size:9px;color:var(--ink3);font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sa-wbar .col{width:100%;max-width:26px;border-radius:8px 8px 4px 4px;background:linear-gradient(180deg,#b6aafb,#7a6bf5);position:relative;min-height:4px;transition:height .3s}
+.sa-wbar.today .col{background:linear-gradient(180deg,#8d8bff,#4b45dc);box-shadow:0 5px 12px rgba(107,95,240,.32)}
+.sa-wbar.today b{color:var(--violet)}
+.sa-wbar.empty .col{background:var(--card3)}
+.sa-wbar span{font-size:9px;color:var(--ink3);font-weight:600;white-space:nowrap}
+.sa-wbar.today span{color:var(--ink);font-weight:800}
+.sa-week-foot{display:flex;justify-content:space-between;gap:8px;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
+.sa-week-foot div{flex:1;text-align:center}
+.sa-week-foot small{display:block;font-size:9px;color:var(--ink3);font-weight:600}
+.sa-week-foot b{display:block;font-size:13px;font-weight:900;margin-top:2px;font-variant-numeric:tabular-nums}
+.sa-compare{margin-top:10px;padding:11px 12px;border-radius:14px;background:linear-gradient(120deg,rgba(122,107,245,.1),rgba(84,184,255,.07));border:1px solid rgba(122,107,245,.12);font-size:11px;line-height:1.6;color:var(--ink2)}
+.sa-compare b{color:var(--ink)}
+.sa-insight{display:flex;gap:10px;padding:11px 12px;border-radius:16px;background:var(--card2);margin-top:7px;border:1px solid var(--line2)}
+.sa-insight .ic{width:30px;height:30px;flex:none;border-radius:10px;display:grid;place-items:center}
+.sa-insight.good .ic{background:rgba(26,195,149,.14);color:#12a37a}
+.sa-insight.warn .ic{background:rgba(245,165,36,.14);color:#c88a12}
+.sa-insight.bad .ic{background:rgba(255,107,107,.14);color:#e04848}
+.sa-insight.info .ic{background:rgba(122,107,245,.12);color:var(--violet)}
+.sa-insight b{display:block;font-size:11.5px;line-height:1.4}
+.sa-insight p{font-size:10.5px;line-height:1.6;color:var(--ink2);margin-top:2px}
+.sa-ai{margin-top:16px;border-radius:20px;padding:14px;background:linear-gradient(135deg,rgba(122,107,245,.1),rgba(26,195,149,.07));border:1px solid rgba(122,107,245,.18)}
+[data-theme="dark"] .sa-ai{background:linear-gradient(135deg,rgba(154,141,255,.13),rgba(42,211,163,.07));border-color:rgba(154,141,255,.22)}
+.sa-ai-head{display:flex;align-items:center;gap:9px}
+.sa-ai-head .orb2{width:34px;height:34px;border-radius:12px;background:linear-gradient(135deg,#9a8dff,#5b8cff);display:grid;place-items:center;color:#fff;flex:none;box-shadow:0 6px 14px rgba(107,95,240,.28)}
+.sa-ai-head b{display:block;font-size:12.5px;font-weight:800}
+.sa-ai-head small{display:block;font-size:10px;color:var(--ink3);margin-top:2px;line-height:1.45}
+.sa-ai-btn{display:flex;width:100%;align-items:center;justify-content:center;gap:6px;height:42px;border-radius:14px;margin-top:11px;background:linear-gradient(120deg,#6c5df2,#4f8dfd);color:#fff;font-size:12.5px;font-weight:800;box-shadow:0 8px 18px rgba(94,102,240,.25)}
+.sa-ai-btn.plain{background:var(--card);color:var(--violet);border:1px solid rgba(122,107,245,.22);box-shadow:none}
+.sa-ai-btn[disabled]{opacity:.62}
+.sa-ai-err{margin-top:8px;font-size:10.5px;color:var(--coral-ink);line-height:1.5}
+.sa-ai-rep{margin-top:11px;padding-top:11px;border-top:1px dashed rgba(122,107,245,.22)}
+.sa-ai-rep h5{font-size:13px;font-weight:900;margin:0}
+.sa-ai-rep>p{font-size:11px;line-height:1.7;color:var(--ink2);margin-top:6px}
+.sa-ai-f{margin-top:8px;padding:10px 11px;border-radius:13px;background:var(--card);border:1px solid var(--line2)}
+.sa-ai-f b{font-size:11px;font-weight:800;display:flex;align-items:center;gap:5px}
+.sa-ai-f p{font-size:10.5px;line-height:1.65;color:var(--ink2);margin-top:3px}
+.sa-ai-f em{display:block;font-style:normal;font-size:10px;color:var(--ink3);margin-top:3px;line-height:1.55}
+.sa-ai-act{margin-top:8px;display:flex;gap:8px;font-size:10.5px;line-height:1.6}
+.sa-ai-act span{flex:none;width:42px;height:22px;border-radius:8px;background:rgba(122,107,245,.12);color:var(--violet);font-size:9px;font-weight:800;display:grid;place-items:center;margin-top:1px}
+.sa-ai-foot{display:flex;align-items:center;justify-content:space-between;margin-top:8px;font-size:9.5px;color:var(--ink3)}
+.sa-ai-foot button{font-size:10px;font-weight:800;color:var(--violet);padding:5px 9px;border-radius:9px;background:rgba(122,107,245,.1)}
+.sa-empty{text-align:center;padding:28px 12px 12px}
+.sa-empty .eic2{width:58px;height:58px;margin:0 auto 12px;border-radius:20px;background:linear-gradient(135deg,#ece9ff,#e3f4ff);color:var(--violet);display:grid;place-items:center}
+.sa-empty b{font-size:14px;display:block;margin-bottom:5px}
+.sa-empty p{font-size:11px;color:var(--ink3);line-height:1.65}
+.sleep-more{display:flex;align-items:center;justify-content:space-between;margin-top:10px;padding:9px 11px;border-radius:12px;background:linear-gradient(120deg,rgba(122,107,245,.1),rgba(84,184,255,.06));font-size:11px;font-weight:800;color:var(--violet)}
+.sleep-more span{font-size:10px;font-weight:600;color:var(--ink3)}
+.sleep-analysis-banner{display:flex;align-items:center;gap:10px;width:100%;padding:12px 13px;border-radius:16px;margin-top:10px;background:linear-gradient(120deg,rgba(122,107,245,.12),rgba(84,184,255,.07));border:1px solid rgba(122,107,245,.14);text-align:left}
+.sleep-analysis-banner .ic3{width:32px;height:32px;border-radius:11px;background:linear-gradient(135deg,#9a8dff,#6757ee);color:#fff;display:grid;place-items:center;flex:none}
+.sleep-analysis-banner b{display:block;font-size:11.5px}
+.sleep-analysis-banner small{display:block;font-size:9.5px;color:var(--ink3);margin-top:2px}
+
+
+/* 今日概览：昨日睡眠分析入口 */
+.v25-sleep-entry{display:flex;align-items:center;gap:14px;width:100%;text-align:left;border:none;cursor:pointer;position:relative;overflow:hidden;padding:16px 16px 15px;border-radius:24px;background:linear-gradient(135deg,#241d5c 0%,#3b2d8f 48%,#5b4bd6 100%);color:#fff;box-shadow:0 14px 30px -14px rgba(60,46,160,.55);font-family:inherit;margin-top:2px}
+.v25-sleep-entry::after{content:"";position:absolute;right:-36px;top:-46px;width:140px;height:140px;border-radius:50%;background:radial-gradient(circle,rgba(190,175,255,.45),rgba(190,175,255,0) 68%);pointer-events:none}
+.v25-sleep-entry .vse-ic{width:44px;height:44px;border-radius:15px;flex:none;display:grid;place-items:center;background:rgba(255,255,255,.14);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:#e4dcff}
+.v25-sleep-entry .vse-tx{flex:1;min-width:0;position:relative;z-index:1}
+.v25-sleep-entry .vse-tx small{display:block;font-size:11px;font-weight:800;letter-spacing:.06em;color:#c9bcff;margin-bottom:3px}
+.v25-sleep-entry .vse-tx b{display:block;font-size:16px;font-weight:900;letter-spacing:-.01em;margin-bottom:4px}
+.v25-sleep-entry .vse-tx span{display:block;font-size:11.5px;color:rgba(255,255,255,.72);line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.v25-sleep-entry .vse-score{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;z-index:1}
+.v25-sleep-entry .vse-score b{font-size:22px;font-weight:900;line-height:1}
+.v25-sleep-entry .vse-score small{font-size:10px;color:rgba(255,255,255,.65);margin-top:2px}
+.v25-sleep-entry .vse-go{flex:none;position:relative;z-index:1;color:rgba(255,255,255,.8)}
+html[data-theme="dark"] .v25-sleep-entry{background:linear-gradient(135deg,#1b1747 0%,#2d2473 50%,#4a3cc0 100%);box-shadow:0 14px 30px -16px rgba(0,0,0,.7)}
 </style>
 <script>
 /* 热更新新页面防回滚/防看门狗重载：进入脚本区立即清除原生 pending 标记，不排在 status() 或首屏渲染之后 */
@@ -2698,9 +2820,9 @@ body{
   function poke(){
     try{
       var C=window.Capacitor; if(!C) return false;
-      if(C.Plugins && C.Plugins.HotUpdate && typeof C.Plugins.HotUpdate.markOk==='function'){ C.Plugins.HotUpdate.markOk({version:'2.9.5'}); return true; }
-      if(typeof C.nativePromise==='function'){ var pr=C.nativePromise('HotUpdate','markOk',{version:'2.9.5'}); if(pr&&pr.catch) pr.catch(function(){}); return true; }
-      if(typeof C.registerPlugin==='function'){ var pl=C.registerPlugin('HotUpdate'); if(pl&&typeof pl.markOk==='function'){ pl.markOk({version:'2.9.5'}); return true; } }
+      if(C.Plugins && C.Plugins.HotUpdate && typeof C.Plugins.HotUpdate.markOk==='function'){ C.Plugins.HotUpdate.markOk({version:'2.9.7'}); return true; }
+      if(typeof C.nativePromise==='function'){ var pr=C.nativePromise('HotUpdate','markOk',{version:'2.9.7'}); if(pr&&pr.catch) pr.catch(function(){}); return true; }
+      if(typeof C.registerPlugin==='function'){ var pl=C.registerPlugin('HotUpdate'); if(pl&&typeof pl.markOk==='function'){ pl.markOk({version:'2.9.7'}); return true; } }
     }catch(e){}
     return false;
   }
@@ -2719,7 +2841,7 @@ body{
 (function(){
 'use strict';
 
-var APP_VER='2.9.5';
+var APP_VER='2.9.7';
 var CAP = window.Capacitor || null;
 var NATIVE = !!(CAP && typeof CAP.isNativePlatform === 'function' && CAP.isNativePlatform());
 var PLATFORM = (CAP && typeof CAP.getPlatform === 'function') ? CAP.getPlatform() : 'web';
@@ -2948,7 +3070,7 @@ function loadDB(){
   var sa=(saved&&saved.ai&&typeof saved.ai==='object')?saved.ai:{};
   var sy=(saved&&saved.sync&&typeof saved.sync==='object')?saved.sync:{};
   var db={ v:2, profile:normalizeProfile(saved&&saved.profile), sync:{ url:String(sy.url||'https://dav.jianguoyun.com/dav/').slice(0,160), user:String(sy.user||'').slice(0,80), pass:String(sy.pass||'').slice(0,120), path:((String(sy.path||'').replace(/^\/+/,'').replace(/\.\.+/g,'')||'vitality-health/vitality-health-sync.json')==='vitality-health-sync.json' && sy.lastStatus!=='ok' ? 'vitality-health/vitality-health-sync.json' : (String(sy.path||'').replace(/^\/+/,'').replace(/\.\.+/g,'').slice(0,80)||'vitality-health/vitality-health-sync.json')), auto:sy.auto!==false, lastSync:num(sy.lastSync), lastStatus:String(sy.lastStatus||''), deviceId:String(sy.deviceId||('dev-'+Math.random().toString(36).slice(2,8))), deviceName:String(sy.deviceName||'') }, pomo:{ on:(saved&&saved.pomo&&saved.pomo.on)===false?false:true, path:String((saved&&saved.pomo&&saved.pomo.path)||'专注一下Ultra/pomoultra-backup.json').replace(/^\/+/,'').replace(/\.\.+/g,'').replace(/\\/g,'/').slice(0,90)||'专注一下Ultra/pomoultra-backup.json', user:String((saved&&saved.pomo&&saved.pomo.user)||'').slice(0,80), pass:String((saved&&saved.pomo&&saved.pomo.pass)||'').slice(0,120), lastAt:num(saved&&saved.pomo&&saved.pomo.lastAt), lastNew:num(saved&&saved.pomo&&saved.pomo.lastNew), lastTotal:num(saved&&saved.pomo&&saved.pomo.lastTotal), lastMin:num(saved&&saved.pomo&&saved.pomo.lastMin), lastMsg:String((saved&&saved.pomo&&saved.pomo.lastMsg)||'').slice(0,120), err:String((saved&&saved.pomo&&saved.pomo.err)||'').slice(0,160) }, settings:s, days:{}, hr:{}, relaxLog:[], weight:[], bp:[], water:{}, hydraLog:[], mood:{}, checkins:{}, focusLog:[], focusActive:null, workouts:[], demoWaterDays:[], device:{ name:'', lastSync:0 }, demoAt:(saved&&typeof saved.demoAt==='number')?saved.demoAt:0, miCloudAt:(saved&&typeof saved.miCloudAt==='number')?saved.miCloudAt:0,
-    ai:{ provider:sa.provider||'deepseek', baseUrl:sa.baseUrl||'', model:sa.model||'', cfgAt:num(sa.cfgAt), keyVault:sanitizeAiKeyVault(sa.keyVault), lastReport:(sa.lastReport&&typeof sa.lastReport==='object')?sa.lastReport:null, raw:sa.raw||'', reportAt:num(sa.reportAt), mode:sa.mode||'daily', chat:normalizeAiChat(sa.chat), history:normalizeAiHistory(sa.history) } };
+    ai:{ provider:sa.provider||'deepseek', baseUrl:sa.baseUrl||'', model:sa.model||'', cfgAt:num(sa.cfgAt), keyVault:sanitizeAiKeyVault(sa.keyVault), lastReport:(sa.lastReport&&typeof sa.lastReport==='object')?sa.lastReport:null, raw:sa.raw||'', reportAt:num(sa.reportAt), mode:sa.mode||'daily', chat:normalizeAiChat(sa.chat), history:normalizeAiHistory(sa.history), sleepReport:(sa.sleepReport&&typeof sa.sleepReport==='object'&&sa.sleepReport.report)?sa.sleepReport:null } };
   if(db.sync.lastStatus!=='ok' && /^(vitality-health\/)?vitality-health(-sync)?\.json$/i.test(db.sync.path||'')){
     db.sync.path='vitality-health/vitality-health-sync.json';
   }
@@ -3504,7 +3626,7 @@ function weightChart(cv, list){
 }
 
 /* ---------------- 连接与同步 ---------------- */
-var UI = { tab:'today', hpOpen:false, range:7, metric:'score', analysisSub:'insight', focusMin:25, focusSubj:'数学', conn:false, bridgeOn:false, devName:'', err:'', lastMsg:0, battery:-1, charging:false, wearing:false, syncing:false, sheet:null, reportImg:'', reportTheme:'mint', breathe:{on:false}, lastReminder:0, mi:{on:false,busy:false,last:0,msg:''}, pomoBusy:false, pomoMsg:'', pomoErr:false };
+var UI = { tab:'today', hpOpen:false, range:7, metric:'score', analysisSub:'insight', focusMin:25, focusSubj:'数学', conn:false, bridgeOn:false, devName:'', err:'', lastMsg:0, battery:-1, charging:false, wearing:false, syncing:false, sheet:null, reportImg:'', reportTheme:'mint', breathe:{on:false}, lastReminder:0, mi:{on:false,busy:false,last:0,msg:''}, pomoBusy:false, pomoMsg:'', pomoErr:false, sleepAi:{busy:false,err:'',loading:''} };
 var AIState = { hasKey:false, baseUrl:'', model:'', test:'', testMsg:'' };
 var AI_PRESETS=[
   {id:'deepseek',name:'DeepSeek',baseUrl:'https://api.deepseek.com/chat/completions',model:'deepseek-chat'},
@@ -3909,6 +4031,25 @@ function todayBriefV25(){
       '<b>'+x.v+(x.u?'<i>'+x.u+'</i>':'')+'</b>'+
     '</button>';
   }).join('')+'</div>';
+  var sp=sleepNightPick();
+  if(sp && sp.sleep){
+    var ssl=sp.sleep, ssc=sleepScore(ssl); if(ssc==null) ssc=ssl.score||null;
+    var sTot=Math.max(1,ssl.dur), sdP=ssl.deep>0?Math.round(ssl.deep/sTot*100):0, slP=ssl.light>0?Math.round(ssl.light/sTot*100):0, srP=ssl.rem>0?Math.round(ssl.rem/sTot*100):0;
+    var ddPart=sp.key===today()?'':(sp.key.slice(5,7).replace(/^0/,'')+'月'+sp.key.slice(8,10).replace(/^0/,'')+'日');
+    // 近 7 天睡眠时长迷你柱
+    var spBars='';
+    for(var si=6;si>=0;si--){
+      var sk=dkeyOffset(-si), sdd=P.days[sk], sv=(sdd&&sdd.sleep&&sdd.sleep.dur>0)?sdd.sleep.dur/3600:0;
+      var bh=sv>0?clamp(sv/10*100,16,100):10;
+      spBars+='<i style="height:'+Math.round(bh)+'%;'+(sk===sp.key?'background:#fff;opacity:1':'')+'"></i>';
+    }
+    h+='<button class="v25-sleep-entry" data-act="openSleepAnalysis">'+
+      '<span class="vse-ic">'+icon('moon',21)+'</span>'+
+      '<span class="vse-tx"><small>昨日睡眠分析'+(ddPart?' · '+ddPart:'')+'</small><b>睡眠 '+fmtDurShort(ssl.dur)+' · 深睡 '+sdP+'%</b><span>分期 '+(ssl.start?fmtHM(ssl.start)+' 入睡 → '+fmtHM(ssl.end)+' 醒来':'时间轴')+' · 近 7 天趋势 · AI 解读</span></span>'+
+      '<span class="vse-score"><b>'+(ssc==null?'--':ssc)+'</b><small>睡眠分</small></span>'+
+      '<span class="vse-go">'+icon('right',16)+'</span>'+
+    '</button>';
+  }
   h+='<div class="v25-dock">'+
     '<button data-act="water" data-v="1"><span>'+icon('drop',20)+'</span><b>喝水</b></button>'+
     '<button data-act="openWeight"><span>'+icon('scale',20)+'</span><b>体重</b></button>'+
@@ -3930,6 +4071,247 @@ function todayBriefV25(){
   h+='</section>';
   return h;
 }
+
+/* ================= 昨日睡眠分析（单日 + 近 7 天对比 + 可选 AI） ================= */
+function sleepNightPick(){
+  var k=today(), d=P.days[k];
+  if(d && d.sleep && d.sleep.dur>0) return {key:k, sleep:d.sleep};
+  for(var i=1;i<7;i++){
+    var kk=dkeyOffset(-i), dd=P.days[kk];
+    if(dd && dd.sleep && dd.sleep.dur>0) return {key:kk, sleep:dd.sleep};
+  }
+  return null;
+}
+function sleepBedMinutes(sl){
+  if(!sl || !sl.start) return null;
+  var st=new Date(sl.start), m=st.getHours()*60+st.getMinutes();
+  var v=(m-21*60+1440)%1440;
+  return v>600?null:v; // 21:00 之后算有效入睡时间
+}
+function sleepAnClock(min){ if(min==null) return '--'; return clockOfMin(min); }
+function sleepAnDurationScore(h){
+  if(h>=7 && h<=9) return 100;
+  if(h<7) return Math.round(clamp(100-(7-h)*18,25,100));
+  return Math.round(clamp(100-(h-9)*12,50,100));
+}
+function buildSleepAnalysis(){
+  var pick=sleepNightPick();
+  if(!pick) return {ok:false};
+  var sl=pick.sleep, dur=sl.dur, h=dur/3600, goalH=P.settings.sleepGoalMin/60;
+  var score=sleepScore(sl); if(score==null) score=sl.score||null;
+  var total=Math.max(1,dur);
+  var deepP=sl.deep>0?sl.deep/total*100:0, remP=sl.rem>0?sl.rem/total*100:0, lightP=sl.light>0?sl.light/total*100:0;
+  var awake=sl.awake||0, awakeMin=Math.round(awake/60), eff=clamp(dur/Math.max(1,dur+awake)*100,60,100);
+  var deepScore=sl.deep>0?Math.round(deepP>=18?100:deepP>=13?82:clamp(45+deepP/13*35,35,82)):null;
+  var remScore=sl.rem>0?Math.round(remP>=20?100:remP>=12?78:clamp(45+remP/12*28,35,78)):null;
+  var contScore=Math.round(clamp((eff>=96?100:eff>=90?86:eff>=82?70:52)-Math.max(0,awakeMin-30)*0.4,25,100));
+  var bedMin=sleepBedMinutes(sl);
+  var bedScore=bedMin==null?null:Math.round(bedMin<=90?100:clamp(100-(bedMin-90)*0.45,30,100));
+  var reg=buildSleepRegularity();
+  // 近 7 天（含本晚）
+  var recent=[], i, kk, dd, ss;
+  for(i=6;i>=0;i--){
+    kk=dkeyOffset(-i); dd=P.days[kk]; ss=(dd&&dd.sleep&&dd.sleep.dur>0)?dd.sleep:null;
+    recent.push({key:kk, label:i===0?'昨晚':shortDay(kk), isToday:kk===today(), target:kk===pick.key, dur:ss?ss.dur:0, hours:ss?ss.dur/3600:0, score:ss?sleepScore(ss):null, deep:ss?ss.deep:0, rem:ss?ss.rem:0, awake:ss?ss.awake:0, start:ss?ss.start:0, end:ss?ss.end:0});
+  }
+  var valid=recent.filter(function(x){ return x.dur>0; });
+  var avgH=valid.length?meanAll(valid.map(function(x){ return x.hours; })):h;
+  var avgScore=valid.length?meanAll(valid.map(function(x){ return x.score||0; }).filter(function(v){ return v>0; })):score;
+  var scoreValid=valid.filter(function(x){ return x.score!=null; });
+  avgScore=scoreValid.length?meanAll(scoreValid.map(function(x){ return x.score; })):score;
+  var avgDeep=valid.length?meanAll(valid.filter(function(x){ return x.deep>0; }).map(function(x){ return x.deep/x.dur*100; })):(deepP||0);
+  var avgRem=valid.length?meanAll(valid.filter(function(x){ return x.rem>0; }).map(function(x){ return x.rem/x.dur*100; })):(remP||0);
+  var diffH=h-avgH, diffMin=Math.round(diffH*60);
+  var maxH=Math.max.apply(null, valid.map(function(x){ return x.hours; }).concat([goalH, h, 1]));
+  // 本地解读
+  var ins=[];
+  if(h<goalH-0.25) ins.push({tone:h<6?'bad':'warn', icon:'moon', title:'睡眠时长'+(h<6?'明显不足':'略少于目标'), text:'昨晚睡了 '+h.toFixed(1)+' 小时，比目标 '+goalH.toFixed(1)+' 小时少 '+Math.abs(goalH-h).toFixed(1)+' 小时。今天午间可补 20 分钟小睡，今晚尽量在 '+(sleepDebt().bedTxt||'23:00')+' 前上床。'});
+  else if(h>goalH+1) ins.push({tone:'info', icon:'moon', title:'睡得比目标多一些', text:'昨晚睡了 '+h.toFixed(1)+' 小时，超过目标 '+goalH.toFixed(1)+' 小时 '+Math.abs(h-goalH).toFixed(1)+' 小时。偶尔补觉没问题，但长期睡太久也要留意白天是否疲倦；固定起床时间比周末猛补更重要。'});
+  else ins.push({tone:'good', icon:'check', title:'睡眠时长达标', text:'昨晚睡了 '+h.toFixed(1)+' 小时，落在你设定的 '+goalH.toFixed(1)+' 小时目标附近。保持固定入睡与起床时间，比偶尔一次长睡更有效。'});
+  if(diffMin>=-10 && diffMin<=10) ins.push({tone:'good', icon:'trend', title:'和近 7 天基本持平', text:'近 7 天平均睡 '+avgH.toFixed(1)+' 小时，昨晚与平均相差 '+Math.abs(diffMin)+' 分钟，节奏比较稳定。'});
+  else if(diffMin<0) ins.push({tone:diffMin<=-45?'warn':'info', icon:'trend', title:'比近 7 天平均少睡 '+Math.abs(diffMin)+' 分钟', text:'近 7 天平均 '+avgH.toFixed(1)+' 小时，昨晚 '+h.toFixed(1)+' 小时。如果连续几天都少于 7 小时，白天专注力会先受影响，今晚可以提前 20–30 分钟上床。'});
+  else ins.push({tone:'good', icon:'trend', title:'比近 7 天平均多睡 '+diffMin+' 分钟', text:'近 7 天平均 '+avgH.toFixed(1)+' 小时，昨晚 '+h.toFixed(1)+' 小时，是给身体还睡眠债的一次不错补充。'});
+  if(sl.deep>0){
+    if(deepP<13) ins.push({tone:'warn', icon:'shield', title:'深睡占比偏低', text:'深睡约 '+Math.round(sl.deep/60)+' 分钟，占睡眠 '+Math.round(deepP)+'%（常见约 13%–20%）。睡前 1 小时别做太费脑的事，放下手机、做 2 分钟深呼吸，帮助更快进入深睡。'});
+    else ins.push({tone:'good', icon:'shield', title:'深睡结构不错', text:'深睡约 '+Math.round(sl.deep/60)+' 分钟，占睡眠 '+Math.round(deepP)+'%（近 7 天平均 '+Math.round(avgDeep)+'%）。深睡有利体力与记忆巩固，今天适合安排需要专注的学习任务。'});
+  }
+  if(sl.rem>0 && remP<12) ins.push({tone:'warn', icon:'sparkles', title:'REM 占比偏少', text:'REM（快速眼动）约 '+Math.round(sl.rem/60)+' 分钟，占 '+Math.round(remP)+'%。REM 与情绪调节、记忆整理有关。别用闹钟过早打断后半夜睡眠，尽量睡满一个完整周期。'});
+  else if(sl.rem>0 && remP>=12) ins.push({tone:'good', icon:'sparkles', title:'REM 比例正常', text:'REM 约 '+Math.round(sl.rem/60)+' 分钟，占 '+Math.round(remP)+'%，与近 7 天平均 '+Math.round(avgRem)+'% 接近，说明后半夜睡眠比较完整。'});
+  if(awakeMin>35) ins.push({tone:'warn', icon:'alert', title:'夜间清醒时间偏长', text:'昨晚中途清醒约 '+awakeMin+' 分钟，睡眠效率约 '+Math.round(eff)+'%。检查一下手表是否戴得太松、房间灯光/噪音，睡前少喝水；如果连续多晚这样，可以告诉家长一起留意。'});
+  else if(awakeMin>15) ins.push({tone:'info', icon:'alert', title:'有少量夜间清醒', text:'昨晚中途清醒约 '+awakeMin+' 分钟，睡眠效率约 '+Math.round(eff)+'%，整体还在可接受范围。'});
+  else ins.push({tone:'good', icon:'alert', title:'整夜比较安稳', text:'中途清醒约 '+awakeMin+' 分钟，睡眠效率约 '+Math.round(eff)+'%，连续性不错。'});
+  if(bedMin!=null){
+    if(bedMin>150) ins.push({tone:bedMin>210?'warn':'info', icon:'clock', title:'入睡时间偏晚', text:'昨晚 '+fmtHM(sl.start)+' 才入睡。学生党建议 23:00 前放下手机，睡前 30 分钟把屏幕亮度调低，能把入睡时间慢慢拉回来。'});
+    else ins.push({tone:'good', icon:'clock', title:'入睡时间很合适', text:'昨晚 '+fmtHM(sl.start)+' 入睡，醒来 '+fmtHM(sl.end)+'，作息节奏不错'+(reg.ok&&reg.std>45?('；不过近 7 天入睡波动约 ±'+reg.std+' 分钟，尽量把上床时间控制在同一个 30 分钟窗口内。'):'。')});
+  }
+  return {
+    ok:true, key:pick.key, dateLabel:(pick.key===today()?'昨晚':(shortDay(pick.key)+' 晚')), weekday:weekday(pick.key), sleep:sl,
+    score:score, h:h, dur:dur, goalH:goalH, eff:eff, awakeMin:awakeMin,
+    deepP:deepP, remP:remP, lightP:lightP, deepMin:Math.round((sl.deep||0)/60), lightMin:Math.round((sl.light||0)/60), remMin:Math.round((sl.rem||0)/60), awakeSec:awake,
+    startLabel:sl.start?fmtHM(sl.start):'--', endLabel:sl.end?fmtHM(sl.end):'--', bedLabel:bedMin!=null?sleepAnClock(bedMin):'',
+    bedScore:bedScore, deepScore:deepScore, remScore:remScore, contScore:contScore, durScore:sleepAnDurationScore(h),
+    recent:recent, validDays:valid.length, avgH:avgH, avgScore:avgScore, diffMin:diffMin, avgDeep:avgDeep, avgRem:avgRem, maxH:maxH,
+    regularity:reg, insights:ins
+  };
+}
+function sleepStageTimelineHTML(sl, total){
+  if(!sl || !(total>0)) return '';
+  var deep=Math.max(0,sl.deep||0), light=Math.max(0,sl.light||0), rem=Math.max(0,sl.rem||0), awake=Math.max(0,sl.awake||0);
+  var parts=[
+    {k:'light', v:light*0.34, c:'#c6bcff'}, {k:'deep', v:deep*0.55, c:'#6a5df2'}, {k:'light', v:light*0.3, c:'#b6aafb'},
+    {k:'rem', v:rem*0.5, c:'#54b8ff'}, {k:'light', v:light*0.2, c:'#cdc5ff'}, {k:'deep', v:deep*0.45, c:'#6a5df2'},
+    {k:'awake', v:awake, c:'#ffc56b'}, {k:'light', v:light*0.16, c:'#b6aafb'}, {k:'rem', v:rem*0.5, c:'#54b8ff'}
+  ].filter(function(x){ return x.v>0; });
+  var sum=parts.reduce(function(a,b){ return a+b.v; },0)||1;
+  return '<div class="sa-tl-track">'+parts.map(function(x){ return '<i style="width:'+Math.max(1.5,x.v/sum*100).toFixed(2)+'%;background:'+x.c+'"></i>'; }).join('')+'</div>'+
+    '<div class="sa-tl-times"><span>'+esc(sl.start?fmtHM(sl.start):'入睡')+' 入睡</span><span>'+esc(sl.end?fmtHM(sl.end):'醒来')+' 醒来</span></div>'+
+    '<div class="sa-tl-note">分期分布示意 · 按整晚各阶段时长比例排列，具体先后以手表原始记录为准</div>';
+}
+function sleepScoreRing(score){
+  var v=score==null?0:clamp(score,0,100);
+  return '<div class="sa-ring">'+ringSVG(score==null?0:score,92,8,'rgba(255,255,255,.16)',score>=80?'#8ef0c8':score>=65?'#ffd98a':'#ffb0b0')+
+    '<div class="sa-ring-in"><b>'+(score==null?'--':score)+'</b><small>睡眠分</small></div></div>';
+}
+function sleepRecentChartHTML(an){
+  var maxH=Math.max(1,an.maxH||9), goalPct=Math.max(8,Math.min(100,an.goalH/maxH*100));
+  var bars=an.recent.map(function(x){
+    var has=x.hours>0, pct=has?Math.max(7,Math.min(100,x.hours/maxH*100)):4;
+    return '<div class="sa-wbar'+(x.target?' today':'')+(has?'':' empty')+'"><b>'+(has?x.hours.toFixed(1):'--')+'</b><div class="col" style="height:'+pct.toFixed(0)+'%"></div><span>'+esc(x.label)+'</span></div>';
+  }).join('');
+  return '<div class="card" style="padding:14px 13px 12px;border-radius:19px;background:var(--card);box-shadow:var(--shadow)">'+
+    '<div class="sa-week">'+bars+'</div>'+
+    '<div class="sa-week-foot"><div><small>近 7 天平均</small><b>'+an.avgH.toFixed(1)+' h</b></div><div><small>目标</small><b>'+an.goalH.toFixed(1)+' h</b></div><div><small>较平均</small><b style="color:'+(an.diffMin>=0?'#12a37a':'#d4951a')+'">'+(an.diffMin>=0?'+':'')+an.diffMin+' 分</b></div></div>'+
+  '</div>';
+}
+function sleepAiDataPack(pick, an){
+  var sl=an.sleep;
+  return {
+    targetDate:pick.key,
+    targetWeekday:an.weekday,
+    singleNight:{
+      minutes:Math.round(an.dur/60), hours:Math.round(an.h*100)/100,
+      deepMinutes:an.deepMin, lightMinutes:an.lightMin, remMinutes:an.remMin, awakeMinutes:Math.round((sl.awake||0)/60),
+      deepPercent:Math.round(an.deepP*10)/10, lightPercent:Math.round(an.lightP*10)/10, remPercent:Math.round(an.remP*10)/10,
+      awakeCountMinutes:Math.round((sl.awake||0)/60), sleepEfficiencyPercent:Math.round(an.eff),
+      bedtime:an.startLabel, wakeTime:an.endLabel,
+      sleepScore:an.score, weekday:an.weekday, source:'小米运动健康/元气手表同步'
+    },
+    recentDays: an.recent.map(function(x){ return x.dur>0?{date:x.key,weekday:weekday(x.key),isTarget:x.target,hours:Math.round(x.hours*100)/100,score:x.score,deepPercent:x.dur>0?Math.round(x.deep/x.dur*1000)/10:null,remPercent:x.dur>0?Math.round(x.rem/x.dur*1000)/10:null,bedtime:x.start?fmtHM(x.start):null,wakeTime:x.end?fmtHM(x.end):null}:null; }).filter(Boolean),
+    summary7d:{ daysWithSleep:an.validDays, avgHours:Math.round(an.avgH*100)/100, avgScore:an.avgScore!=null?Math.round(an.avgScore):null, avgDeepPercent:Math.round(an.avgDeep*10)/10, avgRemPercent:Math.round(an.avgRem*10)/10, goalHours:an.goalH, diffFromAvgMinutes:an.diffMin },
+    sleepRegularity: an.regularity&&an.regularity.ok ? {bedtimeVariabilityMinutes:an.regularity.std, averageBedtime:an.regularity.avgBed, averageWake:an.regularity.avgWake, level:an.regularity.level} : null,
+    sleepDebt: (function(){ var d=sleepDebt(); return d&&d.valid?{debtHours:Math.round(d.debtH*10)/10,suggestedBedtime:d.bedTxt}:null; })(),
+    localFindings: an.insights.map(function(x){ return {tone:x.tone,title:x.title,detail:x.text}; })
+  };
+}
+function sleepAiPrompt(pick, an){
+  return '你正在为「元气健康」生成一份专属的【昨日睡眠分析】。请只基于下面提供的真实数据，结合用户健康档案（尤其是年龄、年级、作息、学业与困扰），分析这一晚睡得怎么样，并放到近 7 天睡眠背景里看趋势；不要编造任何数值或日期，不做疾病诊断，不推荐自行用药。\n\n必须输出严格 JSON（不要 markdown 代码块，不要多余文字）：\n{"title":"...","summary":"...","findings":[{"tone":"good|warn|bad|info","title":"...","detail":"...","evidence":"...","advice":"..."}],"actions":[{"time":"今晚/明早/今天午间等","title":"...","why":"...","how":"..."}],"focus_tip":"..."}\n\n要求：\n1. summary 用 2-4 句话先回答“昨晚睡得怎么样”，引用具体时长、深睡/REM 占比、入睡时间，并与近 7 天平均、目标对比。\n2. findings 给 3-5 条：至少 1 条是这晚的亮点，至少 1 条指出最值得改善的点；每条 detail 要有数据证据 + 可能原因 + 对学生的影响，advice 必须具体到时间/做法。\n3. actions 给 3-4 条今天就能做到的小行动（贴合高中/大学生作息，写清时间点与时长），不要泛泛而谈。\n4. 如果数据缺失（如没有深睡或 REM），明确说缺少该数据，不要猜。\n5. focus_tip 用一句话说明今天白天学习/精力安排要注意什么。\n6. 语气温和、专业、具体、不说教，面向中国高中生/大学生。\n\n【数据】\n'+JSON.stringify({userProfile:aiProfileBrief(), sleepAnalysis:sleepAiDataPack(pick, an)});
+}
+function sleepAiReportHTML(sr){
+  var rep=sr&&sr.report; if(!rep) return '';
+  var h='<div class="sa-ai-rep"><div class="sa-sec-h" style="margin:0 0 6px"><h4 style="display:flex;align-items:center;gap:5px">'+icon('sparkles',14)+'AI 解读</h4><span>'+esc((sr.model||P.ai.model||'AI'))+' · '+esc(fmtAgo(sr.reportAt||Date.now()))+'</span></div>';
+  if(rep.title) h+='<h5>'+esc(rep.title)+'</h5>';
+  if(rep.summary) h+='<p>'+esc(rep.summary).replace(/\n/g,'<br>')+'</p>';
+  (rep.findings||[]).slice(0,5).forEach(function(f){
+    var tone=['good','warn','bad','info'].indexOf(f.tone)>=0?f.tone:'info';
+    h+='<div class="sa-ai-f"><b><span style="color:'+(tone==='good'?'#12a37a':tone==='warn'?'#c88a12':tone==='bad'?'#e04848':'var(--violet)')+'">'+icon(f.icon||'sparkles',13)+'</span>'+esc(f.title||'')+'</b>'+
+      (f.detail?'<p>'+esc(f.detail)+'</p>':'')+(f.evidence?'<em>依据：'+esc(f.evidence)+'</em>':'')+(f.advice?'<em>建议：'+esc(f.advice)+'</em>':'')+'</div>';
+  });
+  (rep.actions||[]).slice(0,4).forEach(function(a){ h+='<div class="sa-ai-act"><span>'+esc(a.time||'行动')+'</span><div><b>'+esc(a.title||'')+'</b>'+(a.how?'<br>'+esc(a.how):'')+(a.why?'<br><em style="color:var(--ink3)">'+esc(a.why)+'</em>':'')+'</div></div>'; });
+  if(rep.focus_tip) h+='<div class="sa-compare" style="margin-top:10px">'+icon('sparkles',13)+' '+esc(rep.focus_tip)+'</div>';
+  h+='<div class="sa-ai-foot"><span>AI 建议仅供健康参考，不替代医生诊断</span><button type="button" data-act="sleepAiRun">重新解读</button></div></div>';
+  return h;
+}
+function sleepAiBoxHTML(pick, an){
+  var sr=P.ai.sleepReport, usable=sr&&sr.report&&sr.day===pick.key;
+  var h='<div class="sa-ai" id="sleep-ai-box"><div class="sa-ai-head"><span class="orb2">'+icon('sparkles',18)+'</span><div><b>AI 深度解读</b><small>'+(AIState.hasKey?('已连接 '+esc(AIState.model||P.ai.model||'AI')+' · 会结合近 7 天睡眠与你的健康档案'):'本地分析已生成，不装 AI 也能用；接入自己的 API Key 后，AI 可结合近 7 天睡眠进一步解读')+'</small></div></div>';
+  if(UI.sleepAi&&UI.sleepAi.busy){
+    h+='<button type="button" class="sa-ai-btn" disabled><span class="spin">'+icon('sync',14)+'</span>'+esc(UI.sleepAi.loading||'AI 正在结合近 7 天睡眠解读…')+'</button>';
+  } else if(!AIState.hasKey){
+    h+='<button type="button" class="sa-ai-btn plain" data-act="sleepAiConfig">'+icon('shield',14)+'配置自己的 API Key，解锁 AI 解读</button>';
+  } else {
+    h+='<button type="button" class="sa-ai-btn" data-act="sleepAiRun">'+icon('sparkles',15)+(usable?'重新生成昨日睡眠 AI 解读':'让 AI 结合近 7 天睡眠解读这一晚')+'</button>';
+  }
+  if(UI.sleepAi&&UI.sleepAi.err) h+='<div class="sa-ai-err">'+esc(UI.sleepAi.err)+'</div>';
+  if(usable) h+=sleepAiReportHTML(sr);
+  h+='</div>';
+  return h;
+}
+function sleepAnalysisHTML(){
+  var pick=sleepNightPick();
+  if(!pick) return shHead('昨日睡眠分析')+'<div class="sa-empty"><div class="eic2">'+icon('moon',28)+'</div><b>还没有昨晚的睡眠记录</b><p>今晚睡前戴好手表，明早同步一次「小米运动健康」或打开手表「元气」，这里会出现完整单日睡眠分析。<br>没有手表也可以到「记录」页手动补录。</p></div>';
+  var an=buildSleepAnalysis();
+  if(!an||!an.ok) return shHead('昨日睡眠分析')+'<div class="sa-empty"><div class="eic2">'+icon('moon',28)+'</div><b>这份睡眠记录还不完整</b><p>记录里缺少有效的睡眠时长，暂时无法分析。</p></div>';
+  var sl=an.sleep, score=an.score;
+  var tier=sleepTier(score), tierCls=score==null?'info':score>=80?'good':score>=65?'warn':'bad';
+  var h='<div class="sh-head"><div><div class="sa-eyebrow">'+icon('moon',12)+' SLEEP LAB · 单日睡眠分析</div><h3 style="margin-top:3px">昨日睡眠分析</h3></div><button class="x" data-act="closeSheet">'+icon('x',16)+'</button></div>';
+  // Hero
+  h+='<div class="sa-hero"><div class="sa-eyebrow">'+icon('sparkles',12)+' 昨晚睡眠报告</div>'+
+    '<div class="sa-hero-top"><div class="sa-hero-main"><div class="sa-hero-date">'+esc(an.dateLabel)+' · '+esc(an.weekday)+'晚 → '+esc(shortDay(an.key))+' 早</div>'+
+    '<div class="sa-hero-dur"><b>'+fmtDurShort(sl.dur)+'</b></div>'+
+    '<div class="sa-hero-times"><b>'+esc(an.startLabel)+'</b> 入睡<i></i>醒来 <b>'+esc(an.endLabel)+'</b></div>'+
+    '<div class="sa-hero-chips"><span class="sa-chip '+tierCls+'">'+esc(tier)+'</span><span class="sa-chip">目标 '+an.goalH.toFixed(1)+'h</span><span class="sa-chip '+(an.diffMin>=0?'good':(an.diffMin<=-30?'warn':''))+'">较 7 天均值 '+(an.diffMin>=0?'+':'')+an.diffMin+' 分</span></div></div>'+
+    sleepScoreRing(score)+'</div></div>';
+  // 评分构成
+  function scoreTile(name, val, sc, note, color){
+    return '<div class="sa-score"><div class="sa-score-top"><span>'+name+'</span><b>'+(sc==null?'--':sc)+'</b></div><div class="sa-score-val">'+val+'</div><small>'+note+'</small><div class="sa-score-bar"><i style="width:'+(sc==null?0:clamp(sc,0,100))+'%;background:'+color+'"></i></div></div>';
+  }
+  h+='<div class="sa-sec"><div class="sa-sec-h"><h4>评分构成</h4><span>与睡眠分算法同源</span></div><div class="sa-score-grid">'+
+    scoreTile('睡眠时长', an.h.toFixed(1)+' h', an.durScore, an.h<an.goalH-0.25?('比目标少 '+(an.goalH-an.h).toFixed(1)+' h'):(an.h>an.goalH+1?('比目标多 '+(an.h-an.goalH).toFixed(1)+' h'):'达到 '+an.goalH.toFixed(1)+'h 目标'), '#5b8cff')+
+    scoreTile('深睡质量', an.deepScore==null?'--':Math.round(an.deepP)+'%', an.deepScore, an.deepScore==null?'手表未返回深睡数据':('深睡 '+an.deepMin+' 分钟 · 近7天 '+Math.round(an.avgDeep)+'%'), '#6a5df2')+
+    scoreTile('睡眠连续性', '清醒 '+an.awakeMin+' 分', an.contScore, '睡眠效率 '+Math.round(an.eff)+'% · REM '+an.remMin+' 分钟', '#17c291')+
+    scoreTile('入睡节律', an.bedScore==null?'--':an.startLabel, an.bedScore, an.regularity&&an.regularity.ok?('近7天入睡波动 ±'+an.regularity.std+' 分钟'):'建议 23:00 前入睡', '#f5a524')+
+  '</div></div>';
+  // 睡眠结构
+  h+='<div class="card" style="padding:14px 13px 12px;border-radius:19px;margin-top:12px;background:var(--card);box-shadow:var(--shadow)"><div class="sa-sec-h"><h4>昨夜睡眠结构</h4><span>'+esc(an.startLabel)+' → '+esc(an.endLabel)+'</span></div>'+
+    '<div class="sa-stages"><i style="width:'+Math.max(2,an.deepP)+'%;background:#6a5df2"></i><i style="width:'+Math.max(2,an.lightP)+'%;background:#b6aafb"></i><i style="width:'+Math.max(2,an.remP)+'%;background:#54b8ff"></i><i style="width:'+Math.max(1.5,an.awakeSec/Math.max(1,sl.dur+an.awakeSec)*100)+'%;background:#ffc56b"></i></div>'+
+    '<div class="sa-stage-grid">'+
+      '<div class="sa-stage"><b style="color:#6a5df2">'+an.deepMin+'<small style="display:inline;font-size:9px"> 分</small></b><small><em style="background:#6a5df2"></em>深睡 '+Math.round(an.deepP)+'%</small></div>'+
+      '<div class="sa-stage"><b style="color:#8b7ef7">'+an.lightMin+'<small style="display:inline;font-size:9px"> 分</small></b><small><em style="background:#b6aafb"></em>浅睡 '+Math.round(an.lightP)+'%</small></div>'+
+      '<div class="sa-stage"><b style="color:#2f9ee8">'+an.remMin+'<small style="display:inline;font-size:9px"> 分</small></b><small><em style="background:#54b8ff"></em>REM '+Math.round(an.remP)+'%</small></div>'+
+      '<div class="sa-stage"><b style="color:#d4951a">'+an.awakeMin+'<small style="display:inline;font-size:9px"> 分</small></b><small><em style="background:#ffc56b"></em>清醒</small></div>'+
+    '</div><div class="sa-timeline">'+sleepStageTimelineHTML(sl, an.dur)+'</div></div>';
+  // 近7天
+  h+='<div class="sa-sec"><div class="sa-sec-h"><h4>和近 7 天比一比</h4><span>含昨晚 · '+an.validDays+' 晚有记录</span></div>'+sleepRecentChartHTML(an)+
+    '<div class="sa-compare">'+icon('trend',13)+' 昨晚 '+an.h.toFixed(1)+' 小时，近 7 天平均 <b>'+an.avgH.toFixed(1)+' 小时</b>，'+(an.diffMin===0?'与平均持平':(an.diffMin>0?'比平均多睡 <b>'+an.diffMin+' 分钟</b>':'比平均少睡 <b>'+Math.abs(an.diffMin)+' 分钟</b>'))+'；深睡占比 <b>'+Math.round(an.deepP)+'%</b>（均值 '+Math.round(an.avgDeep)+'%），REM <b>'+Math.round(an.remP)+'%</b>（均值 '+Math.round(an.avgRem)+'%）。</div></div>';
+  // 本地洞察
+  h+='<div class="sa-sec"><div class="sa-sec-h"><h4>这晚值得关注</h4><span>本地生成 · 无需联网</span></div>';
+  an.insights.slice(0,5).forEach(function(it){
+    h+='<div class="sa-insight '+(it.tone||'info')+'"><span class="ic">'+icon(it.icon||'info',15)+'</span><div><b>'+esc(it.title)+'</b><p>'+esc(it.text)+'</p></div></div>';
+  });
+  h+='</div>';
+  // AI
+  h+=sleepAiBoxHTML(pick, an);
+  h+='<div style="text-align:center;font-size:9.5px;color:var(--ink3);line-height:1.6;margin-top:12px">睡眠分期与评分来自手表记录，仅供日常健康管理参考，不作为医疗诊断。</div>';
+  return h;
+}
+function refreshSleepSheet(){
+  if(!(UI.sheet && UI.sheet.type==='sleepAnalysis')) return;
+  var panel=document.querySelector('#sheet .sheet-panel'); if(!panel) return;
+  var keep=panel.scrollTop || 0;
+  panel.innerHTML='<div class="grab"></div>'+sleepAnalysisHTML();
+  panel.scrollTop=keep;
+}
+function sleepAiRun(){
+  if(UI.sleepAi.busy) return;
+  if(!AIState.hasKey){ openSheet('aiConfig'); return; }
+  var pick=sleepNightPick(); if(!pick){ toast('还没有昨晚的睡眠记录'); return; }
+  var an=buildSleepAnalysis(); if(!an||!an.ok){ toast('睡眠记录不完整，暂时无法分析'); return; }
+  UI.sleepAi.busy=true; UI.sleepAi.err=''; UI.sleepAi.loading='AI 正在结合近 7 天睡眠解读…';
+  refreshSleepSheet();
+  aiRequest(AI_SYSTEM, sleepAiPrompt(pick, an), 1800).then(function(r){
+    var rep=aiParseReport(r.text);
+    P.ai.sleepReport={ day:pick.key, report:rep, reportAt:Date.now(), model:AIState.model||P.ai.model||'' };
+    save(); scheduleCloudSync(true);
+    UI.sleepAi.busy=false; UI.sleepAi.err='';
+    refreshSleepSheet();
+    setTimeout(function(){ try{ var box=$('sleep-ai-box'); if(box&&box.scrollIntoView) box.scrollIntoView({behavior:'smooth',block:'start'}); }catch(e){} }, 120);
+    toast('AI 睡眠解读完成，已保存并安排同步');
+  }).catch(function(e){
+    UI.sleepAi.busy=false; UI.sleepAi.err=(e&&e.message)||'AI 请求失败，请稍后重试';
+    refreshSleepSheet();
+  });
+}
+
 function viewToday(){
   var s=P.settings, d=day(), sc=dayScore(d, s.stepGoal), html='';
   // Hero（核心评分放第一屏）
@@ -4003,7 +4385,7 @@ function viewToday(){
     '<div class="vnum"><b>'+(d.spo2||'--')+'</b><small>%</small></div><div class="spo2-bars">'+bars+'</div><div class="vfoot">近 7 天最低值起伏</div></div>';
   // 睡眠
   var sSleep=d.sleep, sScore=sSleep?(sSleep.score||sleepScore(sSleep)):null;
-  html+='<div class="vcard span2" data-act="goto" data-tab="trend" data-metric="sleep"><div class="vhead"><span class="vic sleep">'+icon('moon',15)+'</span><span class="vtitle">昨夜睡眠</span><span class="vsub"><span class="pill '+(sScore==null?'info':sScore>=80?'good':sScore>=65?'warn':'bad')+'">'+sleepTier(sScore)+'</span></span></div>';
+  html+='<div class="vcard span2 sleep-card-analysis" data-act="openSleepAnalysis"><div class="vhead"><span class="vic sleep">'+icon('moon',15)+'</span><span class="vtitle">昨夜睡眠</span><span class="vsub" style="margin-left:auto;display:flex;align-items:center;gap:6px"><span class="pill '+(sScore==null?'info':sScore>=80?'good':sScore>=65?'warn':'bad')+'">'+sleepTier(sScore)+'</span><span style="font-size:11px;font-weight:800;color:var(--violet);white-space:nowrap">分析 ›</span></span></div>';
   if(sSleep){
     var sd=sSleep.dur? (sSleep.deep/sSleep.dur*100):0, slm=sSleep.dur? (sSleep.light/sSleep.dur*100):0, sr= sSleep.dur? (sSleep.rem/sSleep.dur*100):0, sa=sSleep.dur? (sSleep.awake/(sSleep.dur+sSleep.awake)*100):0;
     html+='<div class="sleep-top"><div class="sleep-big"><div class="vnum"><b>'+fmtDurShort(sSleep.dur)+'</b></div>'+
@@ -4011,7 +4393,8 @@ function viewToday(){
       '<div class="sleep-score">'+ringSVG(sScore,62,6,'var(--card2)','#7a6bf5')+'<div><b>'+(sScore==null?'--':sScore)+'</b><small>睡眠分</small></div></div></div>'+
       '<div class="stages"><i class="sd" style="width:'+Math.max(3,sd)+'%"></i><i class="sl" style="width:'+Math.max(3,slm)+'%"></i><i class="sr" style="width:'+Math.max(3,sr)+'%"></i><i class="sa" style="width:'+Math.max(2,sa)+'%"></i></div>'+
       '<div class="legend"><span class="lg"><i style="background:#6a5df2"></i>深睡<b>'+Math.round(sSleep.deep/60)+' 分钟</b></span><span class="lg"><i style="background:#b6aafb"></i>浅睡<b>'+Math.round(sSleep.light/60)+' 分钟</b></span><span class="lg"><i style="background:#54b8ff"></i>REM<b>'+Math.round(sSleep.rem/60)+' 分钟</b></span><span class="lg"><i style="background:#ffc56b"></i>清醒<b>'+Math.round(sSleep.awake/60)+' 分钟</b></span></div>'+
-      '<div class="sleep-advice">'+icon('sparkles',14)+'<span>'+esc(sleepAdvice(sSleep))+'</span></div>';
+      '<div class="sleep-advice">'+icon('sparkles',14)+'<span>'+esc(sleepAdvice(sSleep))+'</span></div>'+
+      '<div class="sleep-more">查看昨晚完整分析<span>评分构成 · 分期 · 近7天对比 · AI 解读 '+icon('right',13)+'</span></div>';
   } else {
     html+='<div class="empty"><div class="eic">'+icon('moon',24)+'</div>昨晚还没有睡眠记录<br>今晚睡前戴好手表，明天早上就能看到睡眠分期</div>';
   }
@@ -4244,7 +4627,7 @@ function viewTrend(){
   else if(m.k==='score'){ stat3='有数据<b>'+valid.length+' 天</b>'; }
   else stat3='有数据<b>'+valid.length+' 天</b>';
   html+='<div class="chart-stats"><div>最高<b>'+(valid.length?fmtStat(m,Math.max.apply(null,valid)):'--')+'</b></div><div>最低<b>'+(valid.length?fmtStat(m,Math.min.apply(null,valid)):'--')+'</b></div><div>'+stat3+'</div></div>';
-  html+='<div class="chart-note">'+esc(metricInsight(m.k, vals, range))+'</div></div>';
+  html+='<div class="chart-note">'+esc(metricInsight(m.k, vals, range))+'</div>'+(m.k==='sleep'?'<button type="button" class="sleep-analysis-banner" data-act="openSleepAnalysis" style="margin-top:12px"><span class="ic3">'+icon('moon',17)+'</span><span style="flex:1;min-width:0"><b>昨晚睡眠深度分析</b><small>评分构成 · 睡眠分期 · 近 7 天对比 · 可选 AI 解读</small></span>'+icon('right',14)+'</button>':'')+'</div>';
   // 周报入口
   html+='<button class="report-banner" data-act="openReport"><i class="orb"></i><span class="rb-ic">'+icon('file',24)+'</span><span><h3>本周健康报告</h3><p>汇总睡眠、心率、活动与习惯，还能生成分享图</p></span><span class="go">查看</span></button>';
   // 指标概览
@@ -6213,7 +6596,7 @@ function viewAnalysisTrendV26(){
   h+='<div class="an26-chart-kpis"><div><small>最高</small><b>'+(valid.length?fmtStat(m,Math.max.apply(null,valid)):'--')+'</b><em>'+bestDay+'</em></div>'+
     '<div><small>最低</small><b>'+(valid.length?fmtStat(m,Math.min.apply(null,valid)):'--')+'</b><em>'+lowDay+'</em></div>'+
     '<div>'+stat3+'</div></div>'+
-    '<div class="an26-insight-note">'+icon('sparkles',15)+'<p>'+esc(metricInsight(m.k,vals,range))+'</p></div></section>';
+    '<div class="an26-insight-note">'+icon('sparkles',15)+'<p>'+esc(metricInsight(m.k,vals,range))+'</p></div>'+(m.k==='sleep'?'<button type="button" class="sleep-analysis-banner" data-act="openSleepAnalysis"><span class="ic3">'+icon('moon',17)+'</span><span style="flex:1;min-width:0;text-align:left"><b>昨晚睡眠深度分析</b><small>评分构成 · 睡眠分期 · 近 7 天对比 · 可选 AI 解读</small></span>'+icon('right',14)+'</button>':'')+'</section>';
 
   h+='<section class="an26-section"><div class="an26-sec-h"><div><h4>六项指标总览</h4><p>近 7 天均值 · 点一下换上方主图</p></div><button class="an26-link" data-act="openStatsExport">导出'+icon('right',12)+'</button></div>'+
     '<div class="an26-matrix">'+METRICS.map(function(x,i){
@@ -7139,7 +7522,7 @@ function syncPayload(){
     ai:{ lastReport:P.ai.lastReport||null, raw:String(P.ai.raw||'').slice(0,60000), reportAt:P.ai.reportAt||0, mode:P.ai.mode||'daily',
          provider:P.ai.provider||'deepseek', baseUrl:String(AIState.baseUrl||P.ai.baseUrl||'').slice(0,200), model:String(AIState.model||P.ai.model||'').slice(0,80), cfgAt:num(P.ai.cfgAt),
          keyVault:sanitizeAiKeyVault(P.ai.keyVault),
-         chat:normalizeAiChat(P.ai.chat), history:aiHistoryWithCurrent() }
+         chat:normalizeAiChat(P.ai.chat), history:aiHistoryWithCurrent(), sleepReport:P.ai.sleepReport||null }
   };
 }
 function syncClone(o){ try{ return JSON.parse(JSON.stringify(o)); }catch(e){ return {}; } }
@@ -7197,7 +7580,7 @@ function syncDayHasHealth(d){
     num(d.spo2)>0 || num(d.spo2Min)>0 || num(d.stress)>0 || num(d.stressMax)>0 || num(d.kcal)>0 ||
     (d.sleep && num(d.sleep.dur)>0)));
 }
-function syncRenderSig(){ try{ return JSON.stringify([P.days,P.hr,P.water,P.mood,P.weight,P.bp,P.focusLog,P.workouts,P.profile,P.checkins,P.relaxLog,P.hydraLog,P.settings.stepGoal,P.settings.sleepGoalMin,P.settings.theme,P.settings.nickname,P.ai.lastReport,P.ai.chat,P.ai.history,P.ai.baseUrl,P.ai.model]); }catch(e){ return String(Date.now()); } }
+function syncRenderSig(){ try{ return JSON.stringify([P.days,P.hr,P.water,P.mood,P.weight,P.bp,P.focusLog,P.workouts,P.profile,P.checkins,P.relaxLog,P.hydraLog,P.settings.stepGoal,P.settings.sleepGoalMin,P.settings.theme,P.settings.nickname,P.ai.lastReport,P.ai.chat,P.ai.history,P.ai.baseUrl,P.ai.model,P.ai.sleepReport]); }catch(e){ return String(Date.now()); } }
 function syncCounts(m){
   m=m||{};
   function objectKeys(o){ return o && typeof o==='object' ? Object.keys(o).length : 0; }
@@ -7273,9 +7656,11 @@ function mergeSyncPayload(a, b){
     arr.sort(function(x,y){ return (x.ts||0)-(y.ts||0); }); return arr.slice(-100);
   }
   var kvA=sanitizeAiKeyVault(aa.keyVault), kvB=sanitizeAiKeyVault(ab.keyVault), kv=(kvA&&kvB)?((kvB.updatedAt>=kvA.updatedAt)?kvB:kvA):(kvA||kvB);
+  var sra=(aa.sleepReport&&aa.sleepReport.report)?aa.sleepReport:null, srb=(ab.sleepReport&&ab.sleepReport.report)?ab.sleepReport:null;
+  var srWin=(sra&&srb)?((srb.reportAt||0)>(sra.reportAt||0)?srb:sra):(sra||srb);
   out.ai={ lastReport:winAi.lastReport||null, raw:String(winAi.raw||'').slice(0,60000), reportAt:winAi.reportAt||0, mode:winAi.mode||'daily',
     provider:String(cfgNew.provider||cfgOld.provider||'deepseek').slice(0,30), baseUrl:String(cfgNew.baseUrl||cfgOld.baseUrl||'').slice(0,200), model:String(cfgNew.model||cfgOld.model||'').slice(0,80), cfgAt:Math.max(num(aa.cfgAt),num(ab.cfgAt)),
-    keyVault:kv, chat:mergeChat(aa.chat,ab.chat), history:normalizeAiHistory((aa.history||[]).concat(ab.history||[])) };
+    keyVault:kv, chat:mergeChat(aa.chat,ab.chat), history:normalizeAiHistory((aa.history||[]).concat(ab.history||[])), sleepReport:srWin||null };
   out.miCloudAt=Math.max(num(a.miCloudAt), num(b.miCloudAt));
   return out;
 }
@@ -7310,6 +7695,7 @@ function applySyncPayload(m){
     P.ai.provider=ai.provider||P.ai.provider||'deepseek'; P.ai.baseUrl=String(ai.baseUrl||P.ai.baseUrl||''); P.ai.model=String(ai.model||P.ai.model||''); P.ai.cfgAt=num(ai.cfgAt)||num(P.ai.cfgAt);
     P.ai.keyVault=sanitizeAiKeyVault(ai.keyVault)||P.ai.keyVault||null;
     P.ai.chat=normalizeAiChat(ai.chat); P.ai.history=normalizeAiHistory(ai.history);
+    if(ai.sleepReport && ai.sleepReport.report && (ai.sleepReport.reportAt||0)>=((P.ai.sleepReport&&P.ai.sleepReport.reportAt)||0)) P.ai.sleepReport=ai.sleepReport;
     prune(); save();
   } finally { UI.syncApplying=false; }
 }
@@ -7933,6 +8319,7 @@ function deleteWorkout(id){
 function sheetHTML(){
   var sh=UI.sheet; if(!sh) return '';
   var s=P.settings, t=sh.type;
+  if(t==='sleepAnalysis'){ return sleepAnalysisHTML(); }
   if(t==='dayDetail'){ return dayDetailHTML(sh.key); }
   if(t==='workoutAdd'){ return workoutAddSheetHTML(); }
   if(t==='workoutDetail'){ return workoutDetailHTML(sh.id); }
@@ -8330,6 +8717,9 @@ function handleAct(el, e){
   }
   if(act==='analysisSub'){ UI.tab='analysis'; UI.analysisSub=v||'insight'; window.scrollTo(0,0); render(); return; }
   if(act==='workoutRange'){ UI.workoutRange=Number(v)===30?30:7; render(true); return; }
+  if(act==='openSleepAnalysis'){ UI.sleepAi=UI.sleepAi||{busy:false,err:'',loading:''}; openSheet('sleepAnalysis'); return; }
+  if(act==='sleepAiRun'){ sleepAiRun(); return; }
+  if(act==='sleepAiConfig'){ openSheet('aiConfig'); return; }
   if(act==='openWorkoutAdd'){ openSheet('workoutAdd'); return; }
   if(act==='openWorkout'){ openSheet('workoutDetail',{id:el.getAttribute('data-id')||''}); return; }
   if(act==='saveWorkoutManual'){ saveWorkoutManual(); return; }
@@ -8677,7 +9067,7 @@ try{
   var mqDark=window.matchMedia('(prefers-color-scheme: dark)');
   if(mqDark.addEventListener) mqDark.addEventListener('change', function(){ if(P.settings.theme==='auto'){ applyTheme(); render(); } });
 }catch(e){}
-window.__vitality={ P:P, APP_VER:APP_VER, HotState:HotState, hotCheck:hotCheck, hotInit:hotInit, hotInstall:hotInstall, _softRenderForTest:function(){ render(true); }, _handleRawForTest:handleRaw, _applyStatusForTest:applyStatus, _syncRenderSig:syncRenderSig, overdraftData:overdraftData, pomoImport:pomoImport, pomoStats:pomoStats, pomoMerge:pomoMerge, pomoSessionsFrom:pomoSessionsFrom, overdraftCSVText:overdraftCSVText, overdraftJSONText:overdraftJSONText, overdraftSummaryText:overdraftSummaryText, buildOverdraftShareReport:buildOverdraftShareReport, aiEncryptKeyVault:aiEncryptKeyVault, aiDecryptKeyVault:aiDecryptKeyVault, prepareAiSyncVault:prepareAiSyncVault, importAiKeyVault:importAiKeyVault, exportNativeAiKey:exportNativeAiKey, normalizeAiChat:normalizeAiChat, _setAiNativeForTest:function(x){ AiNative=x; }, UI:UI, syncPayload:syncPayload, mergeSyncPayload:mergeSyncPayload, applySyncPayload:applySyncPayload, cloudSyncNow:cloudSyncNow, webdavCall:webdavCall, syncConfigured:syncConfigured, syncCandidateRels:syncCandidateRels, syncReadRemoteFile:syncReadRemoteFile, syncCounts:syncCounts, openSheet:openSheet, buildShareReport:buildShareReport, shareTextFor:shareTextFor, renderShareCanvas:renderShareCanvas, shareReportURL:shareReportURL, buildMonthlyShareReport:buildMonthlyShareReport, buildAiShareReport:buildAiShareReport, SHARE_THEMES:SHARE_THEMES, SHARE_LAYOUTS:SHARE_LAYOUTS, SHARE_RATIOS:SHARE_RATIOS, aiModePrompt:aiModePrompt, aiProfileBrief:aiProfileBrief, profileCompleteness:profileCompleteness, AIState:AIState, HotState:HotState, IS_IOS:IS_IOS, NATIVE:NATIVE, PLATFORM:PLATFORM, HealthSrc:HealthSrc, AiNative:AiNative, AppleHealth:AppleHealth, hotCheck:hotCheck, hotInstall:hotInstall, hotRender:hotRender, hotInit:hotInit, hotReset:hotReset, hotResetNow:hotResetNow, aiLoadCfg:aiLoadCfg, aiSnapshot:aiSnapshot, aiParseReport:aiParseReport, aiRun:aiRun, aiAsk:aiAsk, aiSaveCfg:aiSaveCfg, aiTest:aiTest, viewAI:viewAI, handleRaw:handleRaw, miFetch:miFetch, miBegin:miBegin, miPushCloud:miPushCloud, mergeDays:mergeDays, dayScore:dayScore, sleepScore:sleepScore, sleepAdvice:sleepAdvice, save:save, render:render, clearDemoData:clearDemoData, fillDemo:fillDemo, buildReport:buildReport, reportPlainText:reportPlainText, buildBadges:buildBadges, buildWeeklyCompare:buildWeeklyCompare, buildCorrelations:buildCorrelations, buildSleepRegularity:buildSleepRegularity, buildEnergyProfile:buildEnergyProfile, buildActionPlan:buildActionPlan, buildCalendar:buildCalendar, toggleCheckin:toggleCheckin, dayDetailHTML:dayDetailHTML, viewAnalysis:viewAnalysis, buildTimeline:buildTimeline, buildInsights:buildInsights, addWater:addWater, openSheet:openSheet, closeSheet:closeSheet, startBreathe:startBreathe, drawReportCard:drawReportCard, RP_THEMES:RP_THEMES, metricSeries:metricSeries, importInto:importInto, mergeWorkouts:mergeWorkouts, normWorkout:normWorkout, workoutAgg:workoutAgg, workoutTypeName:workoutTypeName, workoutInsights:workoutInsights, statsRows:statsRows, statsCSVText:statsCSVText, statsSummaryText:statsSummaryText, statsJSONText:statsJSONText, buildStatsShareReport:buildStatsShareReport };
+window.__vitality={ P:P, APP_VER:APP_VER, HotState:HotState, hotCheck:hotCheck, hotInit:hotInit, hotInstall:hotInstall, _softRenderForTest:function(){ render(true); }, _handleRawForTest:handleRaw, _applyStatusForTest:applyStatus, _syncRenderSig:syncRenderSig, overdraftData:overdraftData, pomoImport:pomoImport, pomoStats:pomoStats, pomoMerge:pomoMerge, pomoSessionsFrom:pomoSessionsFrom, overdraftCSVText:overdraftCSVText, overdraftJSONText:overdraftJSONText, overdraftSummaryText:overdraftSummaryText, buildOverdraftShareReport:buildOverdraftShareReport, aiEncryptKeyVault:aiEncryptKeyVault, aiDecryptKeyVault:aiDecryptKeyVault, prepareAiSyncVault:prepareAiSyncVault, importAiKeyVault:importAiKeyVault, exportNativeAiKey:exportNativeAiKey, normalizeAiChat:normalizeAiChat, _setAiNativeForTest:function(x){ AiNative=x; }, UI:UI, syncPayload:syncPayload, mergeSyncPayload:mergeSyncPayload, applySyncPayload:applySyncPayload, cloudSyncNow:cloudSyncNow, webdavCall:webdavCall, syncConfigured:syncConfigured, syncCandidateRels:syncCandidateRels, syncReadRemoteFile:syncReadRemoteFile, syncCounts:syncCounts, openSheet:openSheet, buildShareReport:buildShareReport, shareTextFor:shareTextFor, renderShareCanvas:renderShareCanvas, shareReportURL:shareReportURL, buildMonthlyShareReport:buildMonthlyShareReport, buildAiShareReport:buildAiShareReport, SHARE_THEMES:SHARE_THEMES, SHARE_LAYOUTS:SHARE_LAYOUTS, SHARE_RATIOS:SHARE_RATIOS, aiModePrompt:aiModePrompt, aiProfileBrief:aiProfileBrief, profileCompleteness:profileCompleteness, AIState:AIState, HotState:HotState, IS_IOS:IS_IOS, NATIVE:NATIVE, PLATFORM:PLATFORM, HealthSrc:HealthSrc, AiNative:AiNative, AppleHealth:AppleHealth, hotCheck:hotCheck, hotInstall:hotInstall, hotRender:hotRender, hotInit:hotInit, hotReset:hotReset, hotResetNow:hotResetNow, aiLoadCfg:aiLoadCfg, aiSnapshot:aiSnapshot, aiParseReport:aiParseReport, aiRun:aiRun, aiAsk:aiAsk, aiSaveCfg:aiSaveCfg, aiTest:aiTest, viewAI:viewAI, handleRaw:handleRaw, miFetch:miFetch, miBegin:miBegin, miPushCloud:miPushCloud, mergeDays:mergeDays, dayScore:dayScore, sleepScore:sleepScore, sleepAdvice:sleepAdvice, save:save, render:render, clearDemoData:clearDemoData, fillDemo:fillDemo, buildReport:buildReport, reportPlainText:reportPlainText, buildBadges:buildBadges, buildWeeklyCompare:buildWeeklyCompare, buildCorrelations:buildCorrelations, buildSleepRegularity:buildSleepRegularity, buildEnergyProfile:buildEnergyProfile, buildActionPlan:buildActionPlan, buildCalendar:buildCalendar, toggleCheckin:toggleCheckin, dayDetailHTML:dayDetailHTML, viewAnalysis:viewAnalysis, buildTimeline:buildTimeline, buildInsights:buildInsights, addWater:addWater, openSheet:openSheet, closeSheet:closeSheet, startBreathe:startBreathe, drawReportCard:drawReportCard, RP_THEMES:RP_THEMES, metricSeries:metricSeries, importInto:importInto, mergeWorkouts:mergeWorkouts, normWorkout:normWorkout, workoutAgg:workoutAgg, workoutTypeName:workoutTypeName, workoutInsights:workoutInsights, statsRows:statsRows, statsCSVText:statsCSVText, statsSummaryText:statsSummaryText, statsJSONText:statsJSONText, buildStatsShareReport:buildStatsShareReport, buildSleepAnalysis:buildSleepAnalysis, sleepAnalysisHTML:sleepAnalysisHTML, sleepAiPrompt:sleepAiPrompt, sleepAiReportHTML:sleepAiReportHTML };
 })();
 </script>
 </body>
